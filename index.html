@@ -689,6 +689,33 @@
       render();
     }
 
+    // 點擊紅點自動帶入：老師 + 最近一個星期幾的日期 + 時段
+    function pickSlot(teacher, dayIdx, timeSlot) {
+      saveBookingDraft();
+      const now = new Date();
+      const todayDow = now.getDay() === 0 ? 7 : now.getDay(); // 一=1 ... 日=7
+      let diff = dayIdx - todayDow;
+      if (diff <= 0) diff += 7;
+      const target = new Date(now);
+      target.setDate(now.getDate() + diff);
+      const yyyy = target.getFullYear();
+      const mm = String(target.getMonth() + 1).padStart(2, '0');
+      const dd = String(target.getDate()).padStart(2, '0');
+
+      state.bookingDraft.teacher = teacher;
+      state.bookingDraft.date = `${yyyy}-${mm}-${dd}`;
+      state.bookingDraft.time = timeSlot;
+      render();
+
+      const dateEl = document.getElementById('bkDate');
+      if (dateEl) {
+        dateEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      showToast(state.lang === 'zh'
+        ? `已帶入 ${yyyy}/${mm}/${dd}｜${timeSlot}`
+        : `Selected ${yyyy}-${mm}-${dd}`);
+    }
+
     const FIVE_GLOSSARY = {
       wood:  { tZh: '青・木｜肝 / 膽', tEn: 'Wood｜Liver / Gallbladder', dZh: '主要調節情緒壓力、氣血疏泄與筋膜放鬆。壓力大或熬夜時，肩頸與兩側肋骨最容易跟著緊繃。', dEn: 'Linked to stress balance, flow, and muscle relaxation—tension often shows up in the neck and ribs.' },
       fire:  { tZh: '赤・火｜心 / 小腸', tEn: 'Fire｜Heart / Small Intestine', dZh: '與血液循環、睡眠節律和內心安定有關。循環偏涼時，容易手腳冰冷或睡得比較淺。', dEn: 'Linked to circulation, sleep rhythm, and inner calm—low warmth can feel like cold hands or light sleep.' },
@@ -1863,8 +1890,8 @@
             <label>${zh ? '選擇療程（先選部位再展開，可多選）*' : 'Select Services (Tap area to expand) *'}</label>
             <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
               ${[
+                { key: 'face', zh: '頭／臉', en: 'Head & Face' },
                 { key: 'body', zh: '身體', en: 'Body' },
-                { key: 'face', zh: '臉頭', en: 'Face & Head' },
                 { key: 'foot', zh: '腳', en: 'Foot' }
               ].map(group => {
                 const groupSvcs = SERVICES.filter(s => s.cat === group.key);
@@ -1923,7 +1950,7 @@
             </select>
             <div style="margin-top:10px;padding:12px 10px;border-radius:12px;background:var(--warm-soft);border:1px solid var(--border);">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 2px;">
-                <strong style="font-size:12px;color:var(--ink);">${zh ? '每週可預約時段表' : 'Weekly Availability'}</strong>
+                <strong style="font-size:12px;color:var(--ink);">${zh ? '點擊紅點快速帶入時段' : 'Tap a red dot to book'}</strong>
                 <div style="display:flex;align-items:center;gap:10px;font-size:10.5px;color:var(--muted);">
                   <span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#B84A39;"></i>${zh ? '可約' : 'Open'}</span>
                   <span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#D5CFC7;"></i>${zh ? '休' : 'Off'}</span>
@@ -1944,18 +1971,23 @@
                 </thead>
                 <tbody>
                   ${[
-                    { label: zh ? 'Miller｜白天' : 'Miller Day', days: [0,0,0,1,0,0,0] },
-                    { label: zh ? 'Miller｜19:30' : 'Miller Eve', days: [0,0,1,1,0,1,1] },
-                    { label: zh ? 'Zola｜白天' : 'Zola Day', days: [0,0,1,1,0,0,0] },
-                    { label: zh ? 'Zola｜19:30' : 'Zola Eve', days: [1,1,1,1,1,1,1] },
-                    { label: zh ? '四手｜白天' : '4-Hand Day', days: [0,0,0,1,0,0,0] },
-                    { label: zh ? '四手｜19:30' : '4-Hand Eve', days: [0,0,0,1,0,1,1] }
+                    { label: zh ? 'Miller｜白天' : 'Miller Day', teacher: 'Miller（肌肉 / 體態）', slot: '白天彈性時段（週三/四，請備註）', days: [0,0,0,1,0,0,0] },
+                    { label: zh ? 'Miller｜19:30' : 'Miller Eve', teacher: 'Miller（肌肉 / 體態）', slot: '19:30 開始', days: [0,0,0,1,0,1,1] },
+                    { label: zh ? 'Zola｜白天' : 'Zola Day', teacher: 'Zola（經絡 / 臉部 / 芳療）', slot: '白天彈性時段（週三/四，請備註）', days: [0,0,1,1,0,0,0] },
+                    { label: zh ? 'Zola｜19:30' : 'Zola Eve', teacher: 'Zola（經絡 / 臉部 / 芳療）', slot: '19:30 開始', days: [1,1,1,1,1,1,1] },
+                    { label: zh ? '四手｜白天' : '4-Hand Day', teacher: '兩人四手（Zola + Miller 同時服務）', slot: '白天彈性時段（週三/四，請備註）', days: [0,0,0,1,0,0,0] },
+                    { label: zh ? '四手｜19:30' : '4-Hand Eve', teacher: '兩人四手（Zola + Miller 同時服務）', slot: '19:30 開始', days: [0,0,0,1,0,1,1] }
                   ].map((row, idx) => `
                     <tr style="border-bottom:${idx === 1 || idx === 3 ? '1px dashed rgba(0,0,0,0.12)' : (idx < 5 ? '1px solid rgba(0,0,0,0.04)' : 'none')};">
                       <td style="text-align:left;padding:6px 2px;font-weight:${row.label.includes('白天') || row.label.includes('Day') ? '500' : '600'};white-space:nowrap;">${row.label}</td>
-                      ${row.days.map(open => `
-                        <td style="padding:6px 0;">
-                          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${open ? '#B84A39' : '#D5CFC7'};"></span>
+                      ${row.days.map((open, dIdx) => `
+                        <td style="padding:4px 0;">
+                          ${open
+                            ? `<button type="button" onclick="pickSlot('${row.teacher}', ${dIdx + 1}, '${row.slot}')" aria-label="預約" style="background:none;border:none;padding:6px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">
+                                 <span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#B84A39;box-shadow:0 0 0 3px rgba(184,74,57,0.14);"></span>
+                               </button>`
+                            : `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#D5CFC7;"></span>`
+                          }
                         </td>
                       `).join('')}
                     </tr>
@@ -2077,26 +2109,14 @@
 
           <div class="card card-warm" style="margin-top:14px;padding:18px 16px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-              <strong style="font-size:14.5px;color:#2C2A29;">${zh ? '四階段自主學習地圖' : '4-Stage Learning Roadmap'}</strong>
+              <strong style="font-size:14.5px;color:#2C2A29;">${zh ? '單元六｜30 天學習進度表' : 'Unit 6｜30-Day Learning Plan'}</strong>
               <span style="background:#FFFFFF;border:1px solid #DFD7CC;color:#5E4B39;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;">${zh ? '自我照顧優先' : 'Self-Care First'}</span>
             </div>
-            <div style="font-size:12.5px;line-height:1.75;color:#2C2A29;display:flex;flex-direction:column;gap:10px;">
-              <div style="padding-bottom:8px;border-bottom:1px dashed rgba(0,0,0,0.1);">
-                <div style="font-weight:700;color:#3A5A4B;margin-bottom:2px;">第 1 階段｜自我照顧、安全與觀念</div>
-                <div>建立健康作息、飲食與補水習慣；熟讀紅旗警訊、六大營養素、三要三不要 SOP，確認初心與不消耗自我的心態。</div>
-              </div>
-              <div style="padding-bottom:8px;border-bottom:1px dashed rgba(0,0,0,0.1);">
-                <div style="font-weight:700;color:#3A5A4B;margin-bottom:2px;">第 2 階段｜解剖、發力與自我保護</div>
-                <div>練習弓箭步重心與手腕中立；加入核心、臀肌蹲姿與背部肌力訓練（防低頭駝背）；精準校準 1–5 級力道與不痛拉伸。</div>
-              </div>
-              <div style="padding-bottom:8px;border-bottom:1px dashed rgba(0,0,0,0.1);">
-                <div style="font-weight:700;color:#3A5A4B;margin-bottom:2px;">第 3 階段｜代償評估、流程與經絡</div>
-                <div>掌握筋膜代償邏輯（肩頸先開胸、腰背看大腿與臀部）與調理計劃；熟悉四大穴位、時辰保養與完整接待 SOP。</div>
-              </div>
-              <div>
-                <div style="font-weight:700;color:#3A5A4B;margin-bottom:2px;">第 4 階段｜能量界線、模擬與驗收</div>
-                <div>練習情緒防耗竭與身體界線；演練 5 大高頻現場情境，完成測驗與《上線實作檢核表》，並回顧工作與生活的平衡。</div>
-              </div>
+            <div style="font-size:12.5px;line-height:1.75;color:#2C2A29;display:flex;flex-direction:column;gap:8px;">
+              <div><strong>第 1 週｜安全與觀念扎根：</strong>熟讀紅旗警訊、六大營養素、五行五色飲食與三要三不要溝通 SOP；練習每天自己做一次 4-7-8 呼吸。</div>
+              <div><strong>第 2 週｜解剖與自我保護：</strong>練習弓箭步重心發力、手腕中立位、大面積前臂與掌根接觸，以及 1–5 級力道切換。</div>
+              <div><strong>第 3 週｜流程與經絡循環：</strong>演練肩頸（先胸後背）、腰背（髖屈與臀部）放鬆順序，以及風池、合谷、足三里、湧泉四穴定位與子午流注。</div>
+              <div><strong>第 4 週｜情境模擬與驗收：</strong>與導師進行 5 大高頻情境對練，並完成《新人上線實作檢核表》考核。</div>
             </div>
           </div>
         `;
@@ -2256,6 +2276,29 @@
         loadAcademyProgress(session.user);
       }
     });
+
+    // 即時後踢前檢查：每 10 秒比對一次雲端 active_session_id
+    setInterval(async () => {
+      if (!state.academyAuthed || !state.academyUserId) return;
+      const localSessionId = localStorage.getItem('flow_academy_session_id');
+      if (!localSessionId) return;
+
+      const { data } = await sb
+        .from('academy_progress')
+        .select('active_session_id')
+        .eq('user_id', state.academyUserId)
+        .maybeSingle();
+
+      if (data && data.active_session_id && data.active_session_id !== localSessionId) {
+        await sb.auth.signOut();
+        localStorage.removeItem('flow_academy_session_id');
+        state.academyAuthed = false;
+        state.academyUserId = '';
+        state.academyUser = '';
+        showToast(state.lang === 'zh' ? '此帳號已在其他裝置登入，已自動登出' : 'Signed in on another device');
+        render();
+      }
+    }, 10000);
   </script>
 </body>
 </html>
