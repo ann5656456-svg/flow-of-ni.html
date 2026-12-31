@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>媃·靜身體療癒所 | FLOW OF NI</title>
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --ink: #2C2A29;
+      --muted: #6E6A66;
+      --accent: #6B7A74;
+      --accent-soft: #E8ECEA;
+      --warm: #A88E73;
+      --warm-soft: #F3EDE6;
+      --danger: #9B4D42;
+      --danger-soft: #F6E9E7;
+      --border: #E5E0D8;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: #E9E4DC;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 40px rgba(44, 42, 41, 0.14);
+      position: relative;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(247, 245, 240, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-mini svg { width: 30px; height: 30px; }
+    .brand-title {
+      line-height: 1.1;
+    }
+    .brand-title .zh { font-weight: 700; font-size: 15px; letter-spacing: 1px; }
+    .brand-title .en { font-size: 9px; color: var(--muted); letter-spacing: 1.5px; }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill-switch {
+      display: flex;
+      background: #E8E3DA;
+      padding: 2px;
+      border-radius: 999px;
+    }
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pill-btn.active {
+      background: var(--ink);
+      color: #fff;
+    }
+    .lang-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Main Content */
+    .main {
+      flex: 1;
+      padding: 16px 16px 88px;
+      overflow-y: auto;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card-soft {
+      background: var(--accent-soft);
+      border: none;
+    }
+    .card-warm {
+      background: var(--warm-soft);
+      border: none;
+    }
+    .card-danger {
+      background: var(--danger-soft);
+      border: 1px solid #E5C8C4;
+    }
+
+    .hero-card {
+      text-align: center;
+      padding: 22px 16px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F3EFE8 100%);
+    }
+    .hero-logo {
+      width: 66px;
+      height: 66px;
+      margin: 0 auto 8px;
+    }
+    .hero-card h1 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+    .hero-card .sub {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    h2.section-title {
+      font-size: 15px;
+      margin: 4px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .tag-warm { background: var(--warm-soft); color: #7C6248; }
+    .tag-danger { background: var(--danger-soft); color: var(--danger); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+      width: 100%;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ink { background: var(--ink); color: #fff; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--ink);
+    }
+    .btn-sm { padding: 7px 12px; font-size: 12px; width: auto; border-radius: 10px; }
+
+    /* Tabs / Chips */
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Five elements dots */
+    .element-dots {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .el-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 8px 4px;
+      cursor: pointer;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink);
+      transition: all 0.2s;
+    }
+    .el-btn.active {
+      border-color: var(--ink);
+      background: var(--warm-soft);
+      font-weight: 700;
+    }
+    .el-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      margin: 0 auto 4px;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+
+    /* Accordion */
+    .acc-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+    .acc-head {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+    }
+    .acc-body {
+      display: none;
+      padding: 0 14px 12px;
+      font-size: 13px;
+      color: #4A4643;
+      line-height: 1.6;
+      border-top: 1px dashed var(--border);
+      padding-top: 10px;
+    }
+    .acc-item.open .acc-body { display: block; }
+
+    /* Breath circle */
+    .breath-wrap {
+      text-align: center;
+      padding: 18px 10px;
+    }
+    .breath-circle {
+      width: 136px;
+      height: 136px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #DCE5E1 0%, #9FB0A9 100%);
+      margin: 0 auto 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      font-weight: 700;
+      transition: transform 1s ease-in-out;
+      box-shadow: 0 8px 24px rgba(107, 122, 116, 0.25);
+    }
+    .breath-circle.expand { transform: scale(1.18); }
+    .breath-circle.contract { transform: scale(0.88); }
+    .breath-phase { font-size: 15px; }
+    .breath-sec { font-size: 28px; margin-top: 2px; }
+
+    /* Timer */
+    .timer-display {
+      font-size: 32px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 2px;
+      margin: 8px 0 12px;
+      color: var(--accent);
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      height: 8px;
+      background: #E5E0D8;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.3s ease;
+    }
+
+    /* Force Slider */
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin: 10px 0;
+    }
+
+    /* Checklist */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13px;
+      line-height: 1.5;
+      cursor: pointer;
+    }
+    .check-row:last-child { border-bottom: none; }
+    .check-row input {
+      margin-top: 3px;
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+    .check-row.done span {
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    /* Quiz */
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-top: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .quiz-opt.correct { background: #E3EFE8; border-color: #4D8B68; color: #204E35; font-weight: 600; }
+    .quiz-opt.wrong { background: #F7E7E5; border-color: #B45A4F; color: #6E2B23; }
+    .quiz-explain {
+      margin-top: 8px;
+      padding: 10px;
+      background: var(--warm-soft);
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #564536;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 10px;
+      z-index: 30;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 2px;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 17px; }
+    .nav-btn.active { color: var(--ink); }
+
+    /* Form */
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: var(--muted); }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-num { font-size: 20px; font-weight: 700; color: var(--accent); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .toast.show { opacity: 1; }
+
+    .compare-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .compare-box {
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .compare-bad { background: var(--danger-soft); color: #6E2B23; }
+    .compare-good { background: var(--accent-soft); color: #2B4239; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-mini">
+        <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M50 18C42 28 38 38 42 48C46 58 58 58 60 46C62 34 54 24 50 18Z" stroke="#2C2A29" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="51" cy="28" r="3" fill="#2C2A29"/>
+          <path d="M26 54C32 68 68 68 74 54" stroke="#2C2A29" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M18 62C28 80 72 80 82 62" stroke="#2C2A29" stroke-width="4" stroke-linecap="round"/>
+          <path d="M12 70C26 90 74 90 88 70" stroke="#2C2A29" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-title">
+          <div class="zh">媃·靜</div>
+          <div class="en">FLOW OF NI</div>
+        </div>
+      </div>
+      <div class="header-controls">
+        <div class="pill-switch">
+          <button class="pill-btn active" id="modeClientBtn" onclick="setMode('client')">顧客版</button>
+          <button class="pill-btn" id="modeAcademyBtn" onclick="setMode('academy')">教育版</button>
+        </div>
+        <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+      </div>
+    </header>
+
+    <main class="main" id="mainView"></main>
+    <nav class="bottom-nav" id="bottomNav"></nav>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const state = {
+      mode: 'client', // 'client' | 'academy'
+      lang: 'zh',     // 'zh' | 'en'
+      tab: 0,
+      selectedEl: 'wood',
+      selectedHour: 21,
+      forceLevel: 3,
+      stretchSec: 30,
+      stretchRunning: false,
+      stretchTimer: null,
+      breathRunning: false,
+      breathTimer: null,
+      breathPhase: 'ready',
+      breathSec: 0,
+      checklist: [false, false, false, false, false, false, false, false, false],
+      quizAnswers: {},
+      bookings: []
+    };
+
+    const FIVE_ELEMENTS = [
+      { id: 'wood', color: '#7FA37C', zh: '青・木', en: 'Wood', organ: '肝 / 膽', organEn: 'Liver', target: '壓力大、肩頸緊、熬夜族群', targetEn: 'High stress, tight neck, late nights', nutrients: '葉酸、鎂、維生素 B 群', tip: '最近工作比較操勞，晚餐可以多加一份溫熱的深綠色蔬菜（花椰菜、菠菜），幫助神經與肌肉慢慢鬆下來。', tipEn: 'Add a serving of warm dark leafy greens (broccoli, spinach) at dinner to support muscle and nerve relaxation.' },
+      { id: 'fire', color: '#C96F63', zh: '赤・火', en: 'Fire', organ: '心 / 小腸', organEn: 'Heart', target: '循環差、手腳冰冷、氣色偏白', targetEn: 'Cold hands/feet, low circulation', nutrients: '鐵質、茄紅素、植化素', tip: '這幾天循環感覺偏涼，可以多喝點溫熱的紅棗茶、枸杞或吃點溫熱番茄料理。', tipEn: 'Try warm red date tea, goji berries, or warm tomato dishes to support gentle circulation.' },
+      { id: 'earth', color: '#D4A85B', zh: '黃・土', en: 'Earth', organ: '脾 / 胃', organEn: 'Spleen', target: '易脹氣、身體沉重、濕氣重', targetEn: 'Bloating, heaviness, dampness', nutrients: '優質碳水、膳食纖維', tip: '最近身體比較沉重，飲食盡量選溫熱好消化的南瓜、地瓜或小米粥，少碰冰飲喔。', tipEn: 'Choose warm, easily digestible foods like pumpkin, sweet potato, or millet porridge; skip iced drinks.' },
+      { id: 'metal', color: '#E8E6E1', zh: '白・金', en: 'Metal', organ: '肺 / 大腸', organEn: 'Lung', target: '換季乾燥、呼吸淺短、易過敏', targetEn: 'Dryness, shallow breathing', nutrients: '優質蛋白、鈣、植物多醣體', tip: '換季空氣乾，平時可以多吃山藥、白木耳、蓮藕或百合，搭配深呼吸保養一下。', tipEn: 'Enjoy Chinese yam, white fungus, or lotus root alongside slow deep breathing during dry seasons.' },
+      { id: 'water', color: '#4A4E54', zh: '黑・水', en: 'Water', organ: '腎 / 膀胱', organEn: 'Kidney', target: '長期疲憊、腰痠、睡眠較淺', targetEn: 'Fatigue, lower back ache, light sleep', nutrients: '礦物質（鎂、鋅）、花青素', tip: '這陣子有點透支，睡前除了溫熱泡腳，平時也能吃點黑芝麻、黑豆或核桃，幫身體存底氣。', tipEn: 'Try a warm foot soak before bed and add black sesame, black beans, or walnuts to your meals.' }
+    ];
+
+    const NUTRIENTS = [
+      { title: '1. 水分 (Water)', role: '筋膜滑動與代謝介質。缺水的筋膜容易乾澀沾黏，按完的代謝廢物也排不掉。', signal: '肌肉乾硬緊繃、易疲勞、按摩後容易頭暈或異常痠痛。', advice: '療癒前後慢慢喝溫開水，避免冰飲（冰水易使微循環收縮）。' },
+      { title: '2. 蛋白質 (Protein)', role: '組織修復的磚塊。肌肉纖維、韌帶、膠原蛋白修復的核心原料。', signal: '恢復慢、容易虛累、肌肉缺乏彈性與支撐力。', advice: '每餐保留一份優質原型蛋白（蛋、魚、豆類、原型肉類）。' },
+      { title: '3. 碳水化合物 (Carbs)', role: '能量的即時燃料。提供大腦與神經穩定運作的能量，避免過度消耗肌肉。', signal: '午後斷電、手腳冰冷、情緒煩躁、一餓就無力。', advice: '優先選擇溫熱原型澱粉（地瓜、糙米、燕麥、南瓜），取代精緻糖與冷飲。' },
+      { title: '4. 脂質／好油脂 (Fats)', role: '抗發炎與神經包覆。Omega-3 有助調節身體的慢性發炎反應。', signal: '身體常有莫名僵硬感、皮膚乾燥、關節活動乾澀。', advice: '適度攝取深海魚、堅果、亞麻仁油或冷壓橄欖油，減少炸物。' },
+      { title: '5. 維生素 (Vitamins)', role: '修復的催化劑。B 群參與神經與壓力調節；維生素 C 協助膠原合成。', signal: '淺眠多夢、壓力大易緊繃、嘴破、氣色暗沉。', advice: '配合季節多吃深綠色與各色蔬菜（呼應五行五色飲食）。' },
+      { title: '6. 礦物質 (Minerals)', role: '肌肉收縮與放鬆開關。鎂負責放鬆與穩定神經；鈣負責收縮；鉀調節水分。', signal: '半夜易抽筋、眼皮跳、肩頸緊繃難放開、下肢易水腫。', advice: '可從深綠色蔬菜、堅果、海帶、香蕉中補充；保健品建議諮詢醫師或藥師。' }
+    ];
+
+    const MERIDIAN_HOURS = [
+      { h: 7, span: '07:00–09:00', name: '胃經 (Stomach)', tip: '適合吃頓溫熱的早餐，開啟一天的能量與循環。' },
+      { h: 15, span: '15:00–17:00', name: '膀胱經 (Bladder)', tip: '代謝排毒重要時段，記得多喝溫水、起身走動伸展。' },
+      { h: 21, span: '21:00–23:00', name: '三焦經 (Triple Burner)', tip: '收心與降溫時段，減少滑手機，泡腳並做 4-7-8 呼吸。' },
+      { h: 23, span: '23:00–03:00', name: '膽經・肝經 (Gallbladder/Liver)', tip: '身體深層修復與解毒的黃金時間，盡量進入熟睡。' }
+    ];
+
+    const RED_FLAGS = [
+      { t: '神經放射症狀', d: '手腳明顯麻木、刺痛、電擊感或無力，疼痛從頸腰延伸至四肢。', a: '避開強壓與拉伸，建議先由醫師評估是否有神經壓迫。' },
+      { t: '發炎與感染徵象', d: '局部明顯紅、腫、熱、痛，或伴有發燒、畏寒。', a: '暫停操作。急性發炎期按壓會加劇組織水腫與疼痛。' },
+      { t: '異常疼痛節律', d: '完全靜止或半夜睡覺時反而劇烈惡化，換姿勢也無法緩解。', a: '非典型肌肉緊繃警訊，應溫柔提醒儘快就醫檢查。' },
+      { t: '近期外傷與術後', d: '近期跌倒撞傷、懷疑骨裂、拉傷撕裂或剛動完手術。', a: '避開受傷部位與周圍代償區，未確認安全前不做被動伸展。' },
+      { t: '特殊生理狀況', d: '懷孕（尤其前三個月）、嚴重高血壓未控制、凝血異常或皮膚破損。', a: '孕婦避免強壓合谷、三陰交、肩井與腹部深壓；高血壓避免久趴憋氣。' }
+    ];
+
+    const SCENARIOS = [
+      { q: '1. 客人喊：「太輕了，再大力一點！」', bad: '不行，按太大力會受傷。', good: '「我幫您慢慢加深一點，但這裡比較緊，我們配合慢慢吐氣讓它自然鬆開；太痛導致憋氣反而會更緊喔。您隨時跟我說感受。」' },
+      { q: '2. 隔天傳訊：「全身痠痛是不是按壞了？」', bad: '不會啦，那是排毒／氣結在散。', good: '「辛苦了！昨天放鬆較緊繃的肌肉，今天可能會有點像運動後的微痠，通常 1～2 天會舒緩。多喝溫水、保暖；若有紅腫或刺痛隨時告訴我喔。」' },
+      { q: '3. 客人躺著一直滑手機或回工作訊息', bad: '不要再滑手機了，這樣沒效。', good: '「您剛忙完一定還有很多事。我先把燈光調暗，接下來 10 分鐘試著把手機放旁邊，跟著我吸氣吐氣，讓眼睛跟肩膀也休息一下，好嗎？」' },
+      { q: '4. 問：「要吃什麼才能治好失眠／瘦下來？」', bad: '你每天吃鎂跟 B 群就會好。', good: '「我們不是醫師或營養師，不做診斷或開菜單喔。若困擾持續很久建議先看醫師；日常我們可以先從睡前減少冰飲、避開咖啡因與 4-7-8 呼吸開始。」' },
+      { q: '5. 做完問：「需要買很多堂課嗎？」', bad: '我們現在有十萬塊儲值最划算！', good: '「不需要有壓力喔。您先感受這兩天睡眠與肩膀的變化；如果覺得舒服，我們有單次或每月 1～2 次的日常保養方案，照自己的步調回來就好。」' }
+    ];
+
+    const CHECKLIST_ITEMS = [
+      '能流暢詢問今日主訴、睡眠狀況、近期飲水與運動習慣',
+      '能正確確認至少 4 項紅旗警訊／禁忌症並保守轉介',
+      '能在開場 3 分鐘內放下推銷感，遞溫茶協助降速呼吸',
+      '操作時保持弓箭步重心前傾、手腕中立、不聳肩憋氣',
+      '能精準示範 3 級（微酸脹且能深呼吸）黃金力道',
+      '被動拉伸遵守不痛原則、吐氣加深、穩托關節慢進慢出',
+      '能用白話解釋溫水或五行五色飲食的 1 個小提醒',
+      '結束後能引導完成 1 次 4-7-8 呼吸或居家放鬆動作',
+      '溝通全程無醫療診斷、無開處方、無承諾療效用語'
+    ];
+
+    const QUIZ = [
+      {
+        q: '1. 按摩後為什麼特別提醒顧客「慢慢喝溫開水」而不是冰水？',
+        opts: ['A. 因為溫水比較好喝', 'B. 協助筋膜滑動與代謝，避免冰水使微循環收縮緊繃', 'C. 可以立刻治好肩頸發炎'],
+        ans: 1,
+        exp: '水分是筋膜滑動與代謝的介質；溫水能維持微循環順暢，冰水容易讓血管與組織收縮緊繃。'
+      },
+      {
+        q: '2. 顧客半夜常抽筋、肩頸緊繃、淺眠，日常提醒可先留意哪種礦物質的原型食物來源？',
+        opts: ['A. 鎂（深綠色蔬菜、堅果）', 'B. 鈉（高鹽零食）', 'C. 人工甜味劑'],
+        ans: 0,
+        exp: '鎂有助肌肉從收縮回到舒張並穩定神經。提醒時需說明不做醫療診斷，保健品建議諮詢醫師或藥師。'
+      },
+      {
+        q: '3. 客人說肩膀很硬，PT 視角 × 經絡循環的正確放鬆順序是？',
+        opts: ['A. 直接死命重壓上斜方肌到對方叫出來', 'B. 先放鬆胸前與鎖骨下方、帶入深呼吸，再輕柔安撫後側肩頸', 'C. 先用力扭轉脖子發出聲音'],
+        ans: 1,
+        exp: '圓肩駝背常是前側胸肌縮短把肩膀往前拉，先開胸配合呼吸，再處理後側才不易越按越緊。'
+      },
+      {
+        q: '4. 出現哪一種情況時應立即「暫停操作」並建議就醫？',
+        opts: ['A. 工作久坐輕微痠緊', 'B. 局部紅腫熱痛伴隨發燒，或手腳放射狀麻痛無力', 'C. 昨晚少睡一小時覺得累'],
+        ans: 1,
+        exp: '急性發炎、發燒感染與神經放射症狀都屬於紅旗警訊（Red Flags），安全判斷永遠排在技術之前。'
+      },
+      {
+        q: '5. 療癒師使用哪一個力道區間最符合「黃金區間」？',
+        opts: ['A. 5 級：憋氣、腳趾抓地', 'B. 3 級：微酸脹、舒服且能保持自然深呼吸', 'C. 越痛越有效，忍過去就好'],
+        ans: 1,
+        exp: '疼痛會觸發身體的防禦性收縮，反而更緊。3 級讓客人能持續深呼吸，放鬆效果最好。'
+      }
+    ];
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function setMode(m) {
+      state.mode = m;
+      state.tab = 0;
+      document.getElementById('modeClientBtn').classList.toggle('active', m === 'client');
+      document.getElementById('modeAcademyBtn').classList.toggle('active', m === 'academy');
+      render();
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === 'zh' ? 'en' : 'zh';
+      document.getElementById('langBtn').textContent = state.lang === 'zh' ? 'EN' : '中';
+      document.getElementById('modeClientBtn').textContent = state.lang === 'zh' ? '顧客版' : 'Client';
+      document.getElementById('modeAcademyBtn').textContent = state.lang === 'zh' ? '教育版' : 'Academy';
+      render();
+    }
+
+    function setTab(i) {
+      state.tab = i;
+      render();
+      document.getElementById('mainView').scrollTop = 0;
+    }
+
+    function copyText(txt) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(txt).then(() => showToast(state.lang === 'zh' ? '已複製溫柔話術' : 'Script copied'));
+      } else {
+        showToast(state.lang === 'zh' ? '已複製' : 'Copied');
+      }
+    }
+
+    function toggleAcc(el) {
+      el.parentElement.classList.toggle('open');
+    }
+
+    function toggleBreath() {
+      if (state.breathRunning) {
+        clearInterval(state.breathTimer);
+        state.breathRunning = false;
+        state.breathPhase = 'ready';
+        state.breathSec = 0;
+        render();
+        return;
+      }
+      state.breathRunning = true;
+      const phases = [
+        { key: 'inhale', label: state.lang === 'zh' ? '吸氣' : 'Inhale', sec: 4, cls: 'expand' },
+        { key: 'hold', label: state.lang === 'zh' ? '停留' : 'Hold', sec: 7, cls: 'expand' },
+        { key: 'exhale', label: state.lang === 'zh' ? '慢吐氣' : 'Exhale', sec: 8, cls: 'contract' }
+      ];
+      let pIdx = 0;
+      let left = phases[0].sec;
+
+      function updateCircle() {
+        const c = document.getElementById('breathCircle');
+        const p = document.getElementById('breathPhase');
+        const s = document.getElementById('breathSec');
+        const b = document.getElementById('breathBtn');
+        if (!c) { clearInterval(state.breathTimer); state.breathRunning = false; return; }
+        c.className = 'breath-circle ' + phases[pIdx].cls;
+        p.textContent = phases[pIdx].label;
+        s.textContent = left;
+        b.textContent = state.lang === 'zh' ? '停止練習' : 'Stop';
+      }
+
+      updateCircle();
+      state.breathTimer = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          pIdx = (pIdx + 1) % phases.length;
+          left = phases[pIdx].sec;
+        }
+        updateCircle();
+      }, 1000);
+    }
+
+    function toggleStretch() {
+      if (state.stretchRunning) {
+        clearInterval(state.stretchTimer);
+        state.stretchRunning = false;
+        render();
+        return;
+      }
+      if (state.stretchSec <= 0) state.stretchSec = 30;
+      state.stretchRunning = true;
+      render();
+      state.stretchTimer = setInterval(() => {
+        state.stretchSec--;
+        const d = document.getElementById('stretchDisplay');
+        if (d) d.textContent = `00:${String(state.stretchSec).padStart(2, '0')}`;
+        if (state.stretchSec <= 0) {
+          clearInterval(state.stretchTimer);
+          state.stretchRunning = false;
+          showToast(state.lang === 'zh' ? '完成拉伸，記得慢慢喝點溫水' : 'Done! Sip some warm water.');
+          render();
+        }
+      }, 1000);
+    }
+
+    function resetStretch() {
+      clearInterval(state.stretchTimer);
+      state.stretchRunning = false;
+      state.stretchSec = 30;
+      render();
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const name = document.getElementById('bkName').value.trim();
+      const svc = document.getElementById('bkSvc').value;
+      const date = document.getElementById('bkDate').value;
+      if (!name || !date) return;
+      state.bookings.unshift({ name, svc, date });
+      showToast(state.lang === 'zh' ? '預約已送出，期待與您相見' : 'Booking confirmed!');
+      render();
+    }
+
+    function getForceInfo(lvl) {
+      const map = {
+        1: { name: '1 級｜撫觸安撫', desc: '像微風拂過，用於開場、收尾與安撫神經系統。', color: '#6B7A74' },
+        2: { name: '2 級｜淺層滑動', desc: '帶動皮膚與表層筋膜滑動，產生溫潤感。', color: '#5E8072' },
+        3: { name: '3 級｜黃金區間（適中）', desc: '微酸脹、覺得舒服、能夠保持自然深呼吸。', color: '#3E7A5A' },
+        4: { name: '4 級｜偏深緊繃區', desc: '接近臨界點，需持續確認客人沒有憋氣或皺眉。', color: '#B07B3C' },
+        5: { name: '5 級｜疼痛警戒（禁止停留）', desc: '客人緊縮、憋氣、腳趾抓地——會觸發防禦收縮，立刻減輕！', color: '#9B4D42' }
+      };
+      return map[lvl];
+    }
+
+    function renderBottomNav() {
+      const nav = document.getElementById('bottomNav');
+      const items = state.mode === 'client'
+        ? [
+            { ico: '🌿', zh: '首頁', en: 'Home' },
+            { ico: '🍵', zh: '飲食營養', en: 'Nutrition' },
+            { ico: '🌬️', zh: '呼吸拉伸', en: 'Practice' },
+            { ico: '🕰️', zh: '經絡時辰', en: 'Meridian' },
+            { ico: '📅', zh: '預約', en: 'Book' }
+          ]
+        : [
+            { ico: '🧭', zh: '工作台', en: 'Desk' },
+            { ico: '⚠️', zh: '安全評估', en: 'Safety' },
+            { ico: '🤲', zh: '力道情境', en: 'Scripts' },
+            { ico: '📝', zh: '教材測驗', en: 'Quiz' },
+            { ico: '✅', zh: '上線檢核', en: 'Check' }
+          ];
+      nav.innerHTML = items.map((it, i) => `
+        <button class="nav-btn ${state.tab === i ? 'active' : ''}" onclick="setTab(${i})">
+          <span class="ico">${it.ico}</span>
+          <span>${state.lang === 'zh' ? it.zh : it.en}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderClient() {
+      const zh = state.lang === 'zh';
+      if (state.tab === 0) {
+        return `
+          <div class="card hero-card">
+            <svg class="hero-logo" viewBox="0 0 100 100" fill="none">
+              <path d="M50 16C40 28 36 39 41 50C46 61 59 60 62 47C64 34 55 23 50 16Z" stroke="#2C2A29" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="51" cy="27" r="3" fill="#2C2A29"/>
+              <path d="M24 55C32 71 68 71 76 55" stroke="#2C2A29" stroke-width="4" stroke-linecap="round"/>
+              <path d="M16 63C28 82 72 82 84 63" stroke="#2C2A29" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M10 71C26 92 74 92 90 71" stroke="#2C2A29" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <h1>媃·靜身體療癒所</h1>
+            <p class="sub">${zh ? '柔和、沉靜與流動。先照顧好呼吸，把身體交還給自己。' : 'Gentle, calm, and flowing. Bring your breath home.'}</p>
+          </div>
+
+          <div class="card card-soft">
+            <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px;">${zh ? '今日陪伴小語' : 'Daily Note'}</div>
+            <div style="font-size:14px;line-height:1.6;">${zh ? '身體的痠、緊、累不是敵人，而是提醒你慢下來的訊號。今天先喝一口溫開水，放慢呼吸 30 秒吧。' : 'Soreness and tension are signals to slow down. Take a sip of warm water and breathe slowly for 30 seconds.'}</div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div class="card" style="margin:0;cursor:pointer;" onclick="setTab(2)">
+              <div style="font-size:22px;">🌬️</div>
+              <div style="font-weight:700;font-size:14px;margin-top:6px;">${zh ? '4-7-8 呼吸' : '4-7-8 Breath'}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px;">${zh ? '睡前啟動副交感' : 'Calm before sleep'}</div>
+            </div>
+            <div class="card" style="margin:0;cursor:pointer;" onclick="setTab(1)">
+              <div style="font-size:22px;">🍵</div>
+              <div style="font-weight:700;font-size:14px;margin-top:6px;">${zh ? '五行五色飲食' : '5-Element Diet'}</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px;">${zh ? '溫熱循環小提醒' : 'Warm nutrition'}</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">${zh ? '快速進入' : 'Quick Access'}</h2>
+            <button class="btn btn-primary" onclick="setTab(4)">${zh ? '線上預約無壓力放鬆' : 'Book a Session'}</button>
+          </div>
+        `;
+      }
+
+      if (state.tab === 1) {
+        const el = FIVE_ELEMENTS.find(x => x.id === state.selectedEl);
+        return `
+          <h2 class="section-title">${zh ? '五行五色溫熱飲食' : '5-Element Warm Diet'} <span class="tag-warm tag">${zh ? '無壓力提醒' : 'Daily Guide'}</span></h2>
+          <div class="element-dots">
+            ${FIVE_ELEMENTS.map(item => `
+              <button class="el-btn ${item.id === state.selectedEl ? 'active' : ''}" onclick="state.selectedEl='${item.id}';render();">
+                <div class="el-dot" style="background:${item.color};"></div>
+                <div>${zh ? item.zh : item.en}</div>
+              </button>
+            `).join('')}
+          </div>
+          <div class="card card-warm">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong>${zh ? el.zh : el.en}｜${zh ? el.organ : el.organEn}</strong>
+              <span class="tag">${el.nutrients}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">${zh ? '適合族群：' + el.target : 'For: ' + el.targetEn}</div>
+            <div style="font-size:13px;line-height:1.6;">${zh ? el.tip : el.tipEn}</div>
+          </div>
+
+          <h2 class="section-title" style="margin-top:18px;">${zh ? '人體六大營養素（療癒修復視角）' : '6 Essential Nutrients'}</h2>
+          ${NUTRIENTS.map(n => `
+            <div class="acc-item">
+              <button class="acc-head" onclick="toggleAcc(this)"><span>${n.title}</span><span>▾</span></button>
+              <div class="acc-body">
+                <div><strong>${zh ? '關鍵角色：' : 'Role: '}</strong>${n.role}</div>
+                <div style="margin-top:6px;"><strong>${zh ? '日常訊號：' : 'Signs: '}</strong>${n.signal}</div>
+                <div style="margin-top:6px;color:var(--accent);"><strong>${zh ? '溫熱建議：' : 'Tip: '}</strong>${n.advice}</div>
+              </div>
+            </div>
+          `).join('')}
+        `;
+      }
+
+      if (state.tab === 2) {
+        return `
+          <div class="card breath-wrap">
+            <h2 class="section-title" style="justify-content:center;">${zh ? '4-7-8 睡前呼吸引導' : '4-7-8 Breathing Guide'}</h2>
+            <p style="font-size:12px;color:var(--muted);margin:0 0 14px;">${zh ? '吸氣 4 秒 → 停留 7 秒 → 慢吐氣 8 秒' : 'Inhale 4s → Hold 7s → Exhale 8s'}</p>
+            <div class="breath-circle" id="breathCircle">
+              <div class="breath-phase" id="breathPhase">${zh ? '準備' : 'Ready'}</div>
+              <div class="breath-sec" id="breathSec">4-7-8</div>
+            </div>
+            <button class="btn btn-primary" id="breathBtn" onclick="toggleBreath()">${state.breathRunning ? (zh ? '停止練習' : 'Stop') : (zh ? '開始引導' : 'Start')}</button>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">${zh ? '肌肉拉伸 30 秒計時器' : '30s Stretch Timer'}</h2>
+            <div class="timer-display" id="stretchDisplay">00:${String(state.stretchSec).padStart(2, '0')}</div>
+            <div class="grid-2">
+              <button class="btn btn-ink" onclick="toggleStretch()">${state.stretchRunning ? (zh ? '暫停' : 'Pause') : (zh ? '開始計時' : 'Start')}</button>
+              <button class="btn btn-outline" onclick="resetStretch()">${zh ? '重設 30s' : 'Reset'}</button>
+            </div>
+            <div style="margin-top:14px;font-size:13px;line-height:1.6;">
+              <strong>${zh ? '日常三大放鬆動作（不痛原則）：' : '3 Gentle Stretches:'}</strong>
+              <ul style="padding-left:18px;margin:6px 0 0;">
+                <li>${zh ? '久坐肩頸側拉：右手輕扶頭左側，吐氣輕向右倒 30 秒。' : 'Neck side tilt: exhale gently to the side for 30s.'}</li>
+                <li>${zh ? '開胸擴背呼吸：雙手背後交握，吸氣打開胸口、吐氣沉肩。' : 'Chest opener: inhale open chest, exhale drop shoulders.'}</li>
+                <li>${zh ? '睡前抱膝放鬆：仰躺抱膝輕搖，舒緩下背與腰椎壓力。' : 'Knee-to-chest: rock gently to ease lower back.'}</li>
+              </ul>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.tab === 3) {
+        const cur = MERIDIAN_HOURS.find(x => x.h === state.selectedHour) || MERIDIAN_HOURS[2];
+        return `
+          <h2 class="section-title">${zh ? '子午流注・時辰保養' : 'Meridian Clock'}</h2>
+          <div class="chip-row">
+            ${MERIDIAN_HOURS.map(m => `
+              <button class="chip ${m.h === state.selectedHour ? 'active' : ''}" onclick="state.selectedHour=${m.h};render();">${m.span}</button>
+            `).join('')}
+          </div>
+          <div class="card card-soft">
+            <div style="font-size:16px;font-weight:700;margin-bottom:4px;">${cur.name}</div>
+            <div style="font-size:13px;line-height:1.6;">${cur.tip}</div>
+          </div>
+
+          <h2 class="section-title" style="margin-top:16px;">${zh ? '居家四大保健穴位（微酸脹即可）' : '4 Essential Acupoints'}</h2>
+          <div class="card">
+            <div style="font-size:13px;line-height:1.8;">
+              <div><strong>風池穴</strong>｜後腦勺下方兩側凹陷：低頭族、眼疲勞、淺眠。</div>
+              <div><strong>合谷穴</strong>｜虎口處：日常減壓萬用穴（<span style="color:var(--danger);">孕婦避免強按</span>）。</div>
+              <div><strong>足三里</strong>｜膝蓋外側往下四指寬：保養氣血與下肢疲勞。</div>
+              <div><strong>湧泉穴</strong>｜腳底前三分之一凹陷：睡前溫熱泡腳與按壓安定入睡。</div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <h2 class="section-title">${zh ? '線上預約療癒時段' : 'Book a Session'}</h2>
+        <form class="card" onsubmit="submitBooking(event)">
+          <div class="field">
+            <label>${zh ? '您的稱呼' : 'Name'}</label>
+            <input id="bkName" required placeholder="${zh ? '例如：林小姐' : 'Your name'}" />
+          </div>
+          <div class="field">
+            <label>${zh ? '選擇療程' : 'Service'}</label>
+            <select id="bkSvc">
+              <option>全身深層放鬆與循環調理 (90 min)</option>
+              <option>肩頸開胸與副交感舒眠 (60 min)</option>
+              <option>下肢循環與溫熱經絡 (60 min)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>${zh ? '希望日期' : 'Preferred Date'}</label>
+            <input id="bkDate" type="date" required />
+          </div>
+          <button class="btn btn-primary" type="submit">${zh ? '送出預約（零推銷承諾）' : 'Confirm Booking'}</button>
+        </form>
+        ${state.bookings.length ? `
+          <div class="card card-soft">
+            <strong>${zh ? '我的預約紀錄' : 'Your Bookings'}</strong>
+            ${state.bookings.map(b => `<div style="font-size:13px;margin-top:6px;">• ${b.date}｜${b.name}｜${b.svc}</div>`).join('')}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function renderAcademy() {
+      const zh = state.lang === 'zh';
+      const doneCount = state.checklist.filter(Boolean).length;
+      const pct = Math.round((doneCount / CHECKLIST_ITEMS.length) * 100);
+
+      if (state.tab === 0) {
+        return `
+          <div class="card hero-card">
+            <span class="tag">${zh ? '內部教育版 Academy' : 'Internal Academy'}</span>
+            <h1 style="margin-top:8px;">${zh ? '療癒師進階實戰工作台' : 'Therapist Training Desk'}</h1>
+            <p class="sub">${zh ? '先照顧好自己的呼吸與身體，才能把真正的安定透過雙手傳遞。' : 'Take care of your own breath and body first.'}</p>
+          </div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+              <span>${zh ? '上線實作檢核進度' : 'Onboarding Progress'}</span>
+              <span>${doneCount} / ${CHECKLIST_ITEMS.length} (${pct}%)</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;"></div></div>
+            <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="setTab(4)">${zh ? '前往勾選檢核表' : 'Open Checklist'}</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="stat-box" onclick="setTab(1)" style="cursor:pointer;">
+              <div class="stat-num">5</div>
+              <div class="stat-lbl">${zh ? '紅旗警訊類別' : 'Red Flags'}</div>
+            </div>
+            <div class="stat-box" onclick="setTab(2)" style="cursor:pointer;">
+              <div class="stat-num">5</div>
+              <div class="stat-lbl">${zh ? '高頻情境腳本' : 'Case Scripts'}</div>
+            </div>
+          </div>
+
+          <div class="card card-warm" style="margin-top:14px;">
+            <strong style="font-size:13px;">${zh ? '單元六｜30 天學習進度表' : '30-Day Learning Plan'}</strong>
+            <div style="font-size:12px;line-height:1.7;margin-top:6px;">
+              <div><strong>第 1 週：</strong>安全與觀念（紅旗警訊、六大營養素、三要三不要）。</div>
+              <div><strong>第 2 週：</strong>解剖與自我保護（弓箭步重心、手腕中立、1-5 級力道）。</div>
+              <div><strong>第 3 週：</strong>流程與經絡（先胸後背、髖屈與臀部、四大穴位）。</div>
+              <div><strong>第 4 週：</strong>情境模擬與上線實作檢核驗收。</div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.tab === 1) {
+        const refScript = '您剛剛提到的麻痛／腫熱狀況，可能不只是單純的肌肉緊繃。為了保護您的安全，今天我們先避開這個區域，建議您這兩天先找醫師或復健科確認一下，等確認沒問題，我們再來好好幫您放鬆。';
+        return `
+          <h2 class="section-title">${zh ? '單元一｜紅旗警訊 (Red Flags)' : 'Unit 1｜Red Flags'} <span class="tag tag-danger">${zh ? '安全第一' : 'Safety First'}</span></h2>
+          ${RED_FLAGS.map(r => `
+            <div class="card card-danger" style="padding:12px 14px;margin-bottom:10px;">
+              <div style="font-weight:700;font-size:13px;color:var(--danger);">${r.t}</div>
+              <div style="font-size:12px;margin-top:4px;line-height:1.5;">${r.d}</div>
+              <div style="font-size:12px;margin-top:4px;font-weight:600;">處置：${r.a}</div>
+            </div>
+          `).join('')}
+
+          <div class="card">
+            <div style="font-size:12px;font-weight:700;margin-bottom:6px;">${zh ? '標準溫柔轉介話術' : 'Standard Referral Script'}</div>
+            <div style="font-size:13px;line-height:1.6;color:#4A4643;margin-bottom:10px;">「${refScript}」</div>
+            <button class="btn btn-ink btn-sm" onclick="copyText('${refScript}')">📋 ${zh ? '一鍵複製話術' : 'Copy Script'}</button>
+          </div>
+
+          <h2 class="section-title" style="margin-top:16px;">${zh ? '單元二｜PT 視角 × 經絡評估邏輯' : 'Unit 2｜PT × Meridian'}</h2>
+          <div class="card">
+            <strong>肩頸僵硬（圓肩駝背）</strong>
+            <div class="compare-row">
+              <div class="compare-box compare-bad"><strong>❌ 錯誤：</strong>死命猛按上斜方肌，隔天反而更緊頭痛。</div>
+              <div class="compare-box compare-good"><strong>✅ 正確：</strong>先放鬆胸前與鎖骨下方，帶入深呼吸，再安撫後側。</div>
+            </div>
+          </div>
+          <div class="card">
+            <strong>下背／腰痠（久坐族群）</strong>
+            <div class="compare-row">
+              <div class="compare-box compare-bad"><strong>❌ 錯誤：</strong>直接重壓腰椎兩側。</div>
+              <div class="compare-box compare-good"><strong>✅ 正確：</strong>放鬆大腿前側、臀中肌與胸腰筋膜，收尾提醒泡腳。</div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (state.tab === 2) {
+        const f = getForceInfo(state.forceLevel);
+        return `
+          <h2 class="section-title">${zh ? '單元三｜1–5 級力道互動滑桿' : 'Unit 3｜1–5 Force Scale'}</h2>
+          <div class="card">
+            <div style="font-size:16px;font-weight:700;color:${f.color};">${f.name}</div>
+            <div style="font-size:13px;line-height:1.5;margin-top:4px;">${f.desc}</div>
+            <input type="range" min="1" max="5" step="1" value="${state.forceLevel}" oninput="state.forceLevel=Number(this.value);render();" />
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
+              <span>1 撫觸</span><span>2 淺層</span><span>3 黃金</span><span>4 偏深</span><span>5 警戒</span>
+            </div>
+          </div>
+
+          <h2 class="section-title" style="margin-top:16px;">${zh ? '單元四｜5 大高頻情境腳本' : 'Unit 4｜5 Case Scripts'}</h2>
+          ${SCENARIOS.map(s => `
+            <div class="card" style="padding:12px 14px;">
+              <div style="font-weight:700;font-size:13px;">${s.q}</div>
+              <div class="compare-row">
+                <div class="compare-box compare-bad"><strong>❌ 避免：</strong>${s.bad}</div>
+                <div class="compare-box compare-good"><strong>✅ 推薦：</strong>${s.good}</div>
+              </div>
+            </div>
+          `).join('')}
+        `;
+      }
+
+      if (state.tab === 3) {
+        return `
+          <h2 class="section-title">${zh ? '溝通 SOP（三要三不要）' : 'Communication SOP'}</h2>
+          <div class="compare-row" style="margin-bottom:14px;">
+            <div class="compare-box compare-good">
+              <strong>✅ 三要</strong><br/>1. 講生活大方向<br/>2. 講與放鬆的關聯<br/>3. 一次給 1 個小選擇
+            </div>
+            <div class="compare-box compare-bad">
+              <strong>❌ 三不要</strong><br/>1. 不做醫療診斷<br/>2. 不開處方劑量<br/>3. 不承諾療效
+            </div>
+          </div>
+
+          <h2 class="section-title">${zh ? '單元測驗（5 題即時解析）' : 'Academy Quiz (5 Questions)'}</h2>
+          ${QUIZ.map((q, qi) => {
+            const chosen = state.quizAnswers[qi];
+            return `
+              <div class="card">
+                <div style="font-weight:700;font-size:13px;line-height:1.5;">${q.q}</div>
+                ${q.opts.map((opt, oi) => {
+                  let cls = '';
+                  if (chosen !== undefined) {
+                    if (oi === q.ans) cls = 'correct';
+                    else if (oi === chosen) cls = 'wrong';
+                  }
+                  return `<button class="quiz-opt ${cls}" onclick="state.quizAnswers[${qi}]=${oi};render();">${opt}</button>`;
+                }).join('')}
+                ${chosen !== undefined ? `<div class="quiz-explain"><strong>解析：</strong>${q.exp}</div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        `;
+      }
+
+      return `
+        <h2 class="section-title">${zh ? '單元五｜新人上線實作檢核表' : 'Unit 5｜Onboarding Checklist'}</h2>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;">
+            <span>${zh ? '完成進度' : 'Progress'}</span>
+            <span>${doneCount} / ${CHECKLIST_ITEMS.length} (${pct}%)</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;"></div></div>
+          <div style="margin-top:8px;">
+            ${CHECKLIST_ITEMS.map((item, i) => `
+              <label class="check-row ${state.checklist[i] ? 'done' : ''}">
+                <input type="checkbox" ${state.checklist[i] ? 'checked' : ''} onchange="state.checklist[${i}]=this.checked;render();" />
+                <span>${item}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      renderBottomNav();
+      document.getElementById('mainView').innerHTML = state.mode === 'client' ? renderClient() : renderAcademy();
+    }
+
+    render();
+  </script>
+</body>
+</html>
+```[span_0](start_span)[span_0](end_span)
