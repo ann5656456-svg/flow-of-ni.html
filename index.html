@@ -69,12 +69,7 @@
       gap: 6px;
       width: 100%;
     }
-    .brand-mini {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .brand-mini { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .brand-mini svg { width: 28px; height: 28px; flex-shrink: 0; }
     .brand-title { line-height: 1.15; white-space: nowrap; }
     .brand-title .zh { font-weight: 700; font-size: 15px; letter-spacing: 1px; white-space: nowrap; }
@@ -225,11 +220,7 @@
     .compare-bad { background: var(--danger-soft); color: #6E2B23; }
     .compare-good { background: var(--accent-soft); color: #2B4239; }
 
-    /* 溫柔遮罩淡入 */
-    @keyframes fadeOverlay {
-      from { opacity: 0; }
-      to   { opacity: 1; }
-    }
+    @keyframes fadeOverlay { from { opacity: 0; } to { opacity: 1; } }
 
     /* 品牌故事：溫柔翻書與多頁切換動態 */
     .book-modal-overlay {
@@ -335,6 +326,7 @@
       mode: 'client',
       lang: 'zh',
       tab: 0,
+      showResetPassword: false,
       showBrandStory: false,
       storyPage: 0,
       showDailyLove: false,
@@ -390,6 +382,17 @@
     async function loadAcademyProgress(user) {
       try {
         const { data } = await sb.from('academy_progress').select('*').eq('user_id', user.id).maybeSingle();
+        const localSessionId = localStorage.getItem('flow_academy_session_id');
+        if (data && data.active_session_id && localSessionId && data.active_session_id !== localSessionId) {
+          await sb.auth.signOut();
+          localStorage.removeItem('flow_academy_session_id');
+          state.academyAuthed = false;
+          state.academyUserId = '';
+          state.academyUser = '';
+          showToast(state.lang === 'zh' ? '此帳號已在其他裝置登入，已自動登出' : 'Signed in on another device');
+          render();
+          return;
+        }
         if (data) {
           if (Array.isArray(data.checklist)) state.checklist = data.checklist;
           if (data.quiz_answers) state.quizAnswers = data.quiz_answers;
@@ -413,6 +416,7 @@
           checklist_pct: pct,
           quiz_answers: state.quizAnswers,
           quiz_score: score,
+          active_session_id: localStorage.getItem('flow_academy_session_id') || null,
           updated_at: new Date().toISOString()
         });
       } catch (err) {
@@ -437,6 +441,17 @@
         showToast(state.lang === 'zh' ? 'Email 或密碼不正確' : 'Invalid credentials');
         return;
       }
+
+      const newSessionId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
+      localStorage.setItem('flow_academy_session_id', newSessionId);
+
+      await sb.from('academy_progress').upsert({
+        user_id: data.user.id,
+        email: data.user.email,
+        active_session_id: newSessionId,
+        updated_at: new Date().toISOString()
+      });
+
       state.academyAuthed = true;
       state.academyUserId = data.user.id;
       state.academyUser = data.user.email;
@@ -444,8 +459,52 @@
       showToast(state.lang === 'zh' ? '已登入並同步學習歷程' : 'Signed in & synced');
     }
 
+    async function resetAcademyPassword() {
+      const email = document.getElementById('acUser').value.trim();
+      if (!email) {
+        showToast(state.lang === 'zh' ? '請先在上方輸入您的 Email' : 'Please enter your email first');
+        return;
+      }
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+      if (error) {
+        showToast(state.lang === 'zh' ? '發送失敗，請確認 Email 是否正確' : 'Failed to send reset email');
+      } else {
+        showToast(state.lang === 'zh' ? '已寄出重設密碼信，請至信箱查看' : 'Reset link sent to your email');
+      }
+    }
+
+    async function submitNewPassword(e) {
+      e.preventDefault();
+      const newPassword = document.getElementById('newPassInput').value.trim();
+      if (newPassword.length < 6) {
+        showToast(state.lang === 'zh' ? '密碼至少需要 6 個字元' : 'Password must be at least 6 characters');
+        return;
+      }
+      const btn = e.target.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = state.lang === 'zh' ? '更新中…' : 'Updating...';
+
+      const { error } = await sb.auth.updateUser({ password: newPassword });
+      btn.disabled = false;
+      btn.textContent = state.lang === 'zh' ? '確認更新密碼' : 'Update Password';
+
+      if (error) {
+        showToast(state.lang === 'zh' ? '更新失敗，連結可能已過期，請重新申請' : 'Failed or link expired');
+      } else {
+        state.showResetPassword = false;
+        showToast(state.lang === 'zh' ? '密碼已更新！請用新密碼重新登入' : 'Password updated!');
+        await sb.auth.signOut();
+        localStorage.removeItem('flow_academy_session_id');
+        state.academyAuthed = false;
+        render();
+      }
+    }
+
     async function logoutAcademy() {
       await sb.auth.signOut();
+      localStorage.removeItem('flow_academy_session_id');
       state.academyAuthed = false;
       state.academyUserId = '';
       state.academyUser = '';
@@ -518,40 +577,28 @@
 
     const STORY_PAGES = [
       {
-        chZh: 'Chapter 01｜品牌起源', chEn: 'Chapter 01｜Origin',
-        titleZh: 'NI：自然智慧的流動', titleEn: 'Flow of Naturalistic Intelligence',
-        bodyZh: '「NI」是 Naturalistic Intelligence（自然智慧）的縮寫；「媃」代表美好的女子，「靜」是安靜與慢。\n\n在節奏過快、焦慮普遍的時代裡，媃·靜身體療癒所 (FLOW OF NI) 誕生於一個單純的初衷：建立一個不強迫推銷、不製造恐慌，讓人能真正降速、重新聽懂身體聲音的空間。',
-        bodyEn: '“NI” stands for Naturalistic Intelligence. “Rou” (媃) honors the graceful woman; “Jing” (靜) means stillness and slowness.\n\nIn a fast, anxious world, FLOW OF NI was founded on a simple promise: to build a calm space free of sales pressure, where people can slow down and truly hear their bodies.'
+        chZh: '01｜關於 NI', chEn: '01｜About NI',
+        titleZh: 'NI 是自然智慧的縮寫', titleEn: 'Naturalistic Intelligence',
+        bodyZh: '「NI」代表 Naturalistic Intelligence（自然智慧）。\n\n我們相信，身體本身就懂得怎麼感受、怎麼修復。只是日子過得太快、聲音太多，我們偶爾會忘了停下來聽它說話。',
+        bodyEn: '“NI” stands for Naturalistic Intelligence.\n\nWe believe the body already knows how to sense and restore itself. Sometimes life just moves too fast for us to pause and listen.'
       },
       {
-        chZh: 'Chapter 02｜核心哲學', chEn: 'Chapter 02｜Philosophy',
-        titleZh: '把照顧權，還給每一個人', titleEn: 'Returning Care to Yourself',
-        bodyZh: '我們相信，痠、緊、疲憊從來不是敵人，而是身體提醒你慢下來的溫柔訊號。\n\n身體療癒不只停留在店內的 90 到 120 分鐘。透過順應自然的飲食、呼吸節律與日常伸展，我們陪你穩定身體狀態——在自我照顧的過程裡，更懂自己，也更愛自己。',
-        bodyEn: 'We believe tension and fatigue are never enemies—they are gentle signals inviting you to slow down.\n\nTrue restoration extends beyond a 90–120 minute session. Through natural eating, breath, and daily movement, we help you steady your body—knowing and loving yourself more deeply.'
+        chZh: '02｜關於 媃・靜', chEn: '02｜About 媃・靜',
+        titleZh: '美好的女子，安靜而慢', titleEn: 'Grace, Stillness & Slowness',
+        bodyZh: '「媃」是美好的女子，\n「靜」是安靜，也是慢。\n\n在這裡，沒有必須趕上的進度，也不需要急著解釋什麼。我們只想替你留下一小塊可以放心慢下來的地方。',
+        bodyEn: '“Rou” (媃) honors the graceful woman;\n“Jing” (靜) means stillness and slowness.\n\nHere, there is nothing to rush and nothing to explain—just a quiet corner where you can gently slow down.'
       },
       {
-        chZh: 'Chapter 03｜專業系統', chEn: 'Chapter 03｜Methodology',
-        titleZh: '科學評估 × 東方循環智慧', titleEn: 'PT Logic × Meridian Wisdom',
-        bodyZh: '不同於傳統單靠經驗或蠻力的美容美體業，媃·靜建立了一套中西整合的標準化體系：\n\n• 內在骨架：以物理治療 (PT) 視角為基礎，嚴守安全評估、紅旗警訊判斷與生物力學發力。\n• 外在溫度：結合東方經絡五行、子午流注與溫熱飲食，將專業翻譯成聽得懂的日常語言。',
-        bodyEn: 'Moving beyond guesswork or sheer force, FLOW OF NI integrates East and West into one standardized system:\n\n• Structural Core: Physical-therapy-informed safety screening, red flags, and ergonomic mechanics.\n• Warmth & Flow: Meridian wisdom, circadian rhythms, and five-element nutrition translated into everyday language.'
+        chZh: '03｜身體療癒', chEn: '03｜Gentle Care',
+        titleZh: '順應自然的自我照顧', titleEn: 'Natural Self-Care',
+        bodyZh: '身體療癒不只是躺在床上的那一段時間。\n\n除了穩定而有溫度的雙手調理，我們也陪你透過自然的飲食、溫熱的飲水與簡單的呼吸伸展，慢慢穩定身體的狀態。',
+        bodyEn: 'Care goes beyond the time spent on the table.\n\nAlongside steady, warm hands, we walk with you through natural eating, warm water, and simple breathing to help your body feel steady again.'
       },
       {
-        chZh: 'Chapter 04｜雙系統生態', chEn: 'Chapter 04｜Dual Ecosystem',
-        titleZh: '陪伴顧客，也守護療癒師', titleEn: 'Client Care & Academy',
-        bodyZh: '我們打造了「顧客版」與「內部教育版」雙系統：\n\n對顧客，我們是日常裡的安靜提醒者，用數位工具陪伴呼吸與伸展；對從業者，我們提供系統化的教材與自我保護SOP，讓「身體翻譯官」不靠硬銷與傷身，也能走出一條有尊嚴、可長久的職涯。',
-        bodyEn: 'Our dual digital ecosystem serves both sides of the table:\n\nFor clients, we are a quiet daily companion for breath and movement. For practitioners, our Academy provides standardized training and ergonomic self-care—building a respectful, sustainable career without hard selling.'
-      },
-      {
-        chZh: 'Chapter 05｜未來願景', chEn: 'Chapter 05｜Vision',
-        titleZh: '從一間空間，成為一套標準', titleEn: 'From One Space to a Standard',
-        bodyZh: '從台灣出發，結合中英雙語架構，我們正逐步將「空間療癒、師資培訓、居家選品與企業紓壓」串聯成完整的身心健康生態系。\n\n未來，我們期許將這套兼具溫度與標準的系統，授權並分享給更多認同理念的療癒師與工作室，共同提升產業的專業與信任。',
-        bodyEn: 'Starting with bilingual roots, we are connecting bodywork spaces, therapist training, home wellness rituals, and corporate well-being into one cohesive ecosystem.\n\nOur vision is to share this warm, standardized system with like-minded practitioners and studios—raising trust across the industry.'
-      },
-      {
-        chZh: 'Chapter 06｜水波漣漪', chEn: 'Chapter 06｜Closing',
-        titleZh: '讓安靜與專業，持續擴散', titleEn: 'Ripples of Calm & Care',
-        bodyZh: '如同我們標誌上的水波漣漪——從一個溫柔的初心出發，安靜地傳給一位願意認真學習的療癒師，再透過穩定的雙手，傳遞給每一位終於能好好睡上一覺的你。\n\n謝謝你來到這裡，願我們一起在流動中找回平靜。',
-        bodyEn: 'Like ripples on still water, a gentle intention flows from our training to a dedicated practitioner, and through steady hands to someone who can finally sleep deeply.\n\nThank you for being here. May we find calm in the flow together.'
+        chZh: '04｜給此刻的你', chEn: '04｜For You',
+        titleZh: '更懂自己，也更愛自己', titleEn: 'Know & Love Yourself',
+        bodyZh: '如同我們標誌上的水波漣漪——先讓波紋停下來，水面自然會慢慢清澈。\n\n願每一次的停頓與照顧，都能讓你更懂自己，也更愛自己。',
+        bodyEn: 'Like ripples settling on still water, clarity comes when we pause.\n\nMay every quiet moment here help you understand yourself more deeply, and love yourself more kindly.'
       }
     ];
 
@@ -966,7 +1013,7 @@
 
     function renderBottomNav() {
       const nav = document.getElementById('bottomNav');
-      if (state.mode === 'academy' && !state.academyAuthed) {
+      if (state.mode === 'academy' && (!state.academyAuthed || state.showResetPassword)) {
         nav.style.display = 'none';
         return;
       }
@@ -1014,6 +1061,12 @@
             <input id="acPass" type="password" required placeholder="${zh ? '請輸入密碼' : 'Password'}" />
           </div>
           <button class="btn btn-ink" type="submit">${zh ? '登入教育版' : 'Enter Academy'}</button>
+          <button type="button" onclick="resetAcademyPassword()" style="background:none;border:none;color:var(--muted);font-size:12px;margin-top:10px;width:100%;cursor:pointer;text-decoration:underline;font-family:inherit;">
+            ${zh ? '忘記密碼？寄送重設連結' : 'Forgot password? Send reset link'}
+          </button>
+          <div style="font-size:11px;color:var(--muted);margin-top:10px;text-align:center;line-height:1.5;">
+            ${zh ? '※ 每個帳號僅限本人單一裝置同時登入，以保障學習歷程正確同步。' : '※ One active device per account to keep progress synced.'}
+          </div>
         </form>
 
         <form class="card card-soft" onsubmit="applyAcademyAccess(event)">
@@ -1073,11 +1126,11 @@
                     <button type="button" onclick="state.showBrandStory=false;render();" style="background:none;border:none;font-size:18px;color:#5E5A56;cursor:pointer;padding:2px 6px;">✕</button>
                   </div>
 
-                  <div key="${state.storyPage}" class="book-page-turn" style="min-height:230px;display:flex;flex-direction:column;justify-content:center;">
+                  <div key="${state.storyPage}" class="book-page-turn" style="min-height:210px;display:flex;flex-direction:column;justify-content:center;">
                     <div style="font-size:19px;font-weight:700;color:#2C2A29;margin-bottom:14px;letter-spacing:0.4px;">
                       ${zh ? p.titleZh : p.titleEn}
                     </div>
-                    <div style="font-size:14px;line-height:1.85;color:#2C2A29;white-space:pre-line;">
+                    <div style="font-size:14.5px;line-height:1.9;color:#2C2A29;white-space:pre-line;">
                       ${zh ? p.bodyZh : p.bodyEn}
                     </div>
                   </div>
@@ -1692,6 +1745,24 @@
 
     function renderAcademy() {
       const zh = state.lang === 'zh';
+
+      if (state.showResetPassword) {
+        return `
+          <div class="card hero-card">
+            <span class="tag tag-warm">${zh ? '密碼重設' : 'Reset Password'}</span>
+            <h1 style="margin-top:8px;">${zh ? '設定新的密碼' : 'Set New Password'}</h1>
+            <p class="sub">${zh ? '請輸入您未來登入教育版想使用的新密碼。' : 'Enter a new password for your Academy account.'}</p>
+          </div>
+          <form class="card" onsubmit="submitNewPassword(event)">
+            <div class="field">
+              <label>${zh ? '新密碼（至少 6 碼）*' : 'New Password (min 6 chars) *'}</label>
+              <input id="newPassInput" type="password" required minlength="6" placeholder="${zh ? '請輸入新密碼' : 'New password'}" />
+            </div>
+            <button class="btn btn-primary" type="submit">${zh ? '確認更新密碼' : 'Update Password'}</button>
+          </form>
+        `;
+      }
+
       if (!state.academyAuthed) return renderAcademyGate();
 
       const doneCount = state.checklist.filter(Boolean).length;
@@ -1728,13 +1799,28 @@
             </div>
           </div>
 
-          <div class="card card-warm" style="margin-top:14px;">
-            <strong style="font-size:13px;">${zh ? '單元六｜30 天學習進度表' : '30-Day Learning Plan'}</strong>
-            <div style="font-size:12px;line-height:1.7;margin-top:6px;">
-              <div><strong>第 1 週：</strong>安全與觀念（紅旗警訊、六大營養素、三要三不要）。</div>
-              <div><strong>第 2 週：</strong>解剖與自我保護（弓箭步重心、手腕中立、1-5 級力道）。</div>
-              <div><strong>第 3 週：</strong>流程與經絡（先胸後背、髖屈與臀部、四大穴位）。</div>
-              <div><strong>第 4 週：</strong>情境模擬與上線實作檢核驗收。</div>
+          <div class="card card-warm" style="margin-top:14px;padding:18px 16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong style="font-size:14.5px;color:#2C2A29;">${zh ? '四階段自主學習地圖' : '4-Stage Learning Roadmap'}</strong>
+              <span style="background:#FFFFFF;border:1px solid #DFD7CC;color:#5E4B39;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;">${zh ? '自我照顧優先' : 'Self-Care First'}</span>
+            </div>
+            <div style="font-size:12.5px;line-height:1.75;color:#2C2A29;display:flex;flex-direction:column;gap:10px;">
+              <div style="padding-bottom:8px;border-bottom:1px dashed rgba(0,0,0,0.1);">
+                <div style="font-weight:700;color:#3A5A4B;margin-bottom:2px;">第 1 階段｜自我照顧、安全與觀念</div>
+                <div>建立健康作息、飲食與補水習慣；熟讀紅旗警訊、六大營養素、三要三不要 SOP，確認初心與不消耗自我的心態。</div>
+              </div>
+              <div style="padding-bottom:8px;border-bottom:1px dashed rgba(0,0,0,0.1);">
+                <div style="font-weight:700;color:#3A5A4B;margin-bottom:2px;">第 2 階段｜解剖、發力與自我保護</div>
+                <div>練習弓箭步重心與手腕中立；加入核心、臀肌蹲姿與背部肌力訓練（防低頭駝背）；精準校準 1–5 級力道與不痛拉伸。</div>
+              </div>
+              <div style="padding-bottom:8px;border-bottom:1px dashed rgba(0,0,0,0.1);">
+                <div style="font-weight:700;color:#3A5A4B;margin-bottom:2px;">第 3 階段｜代償評估、流程與經絡</div>
+                <div>掌握筋膜代償邏輯（肩頸先開胸、腰背看大腿與臀部）與調理計劃；熟悉四大穴位、時辰保養與完整接待 SOP。</div>
+              </div>
+              <div>
+                <div style="font-weight:700;color:#3A5A4B;margin-bottom:2px;">第 4 階段｜能量界線、模擬與驗收</div>
+                <div>練習情緒防耗竭與身體界線；演練 5 大高頻現場情境，完成測驗與《上線實作檢核表》，並回顧工作與生活的平衡。</div>
+              </div>
             </div>
           </div>
         `;
@@ -1877,6 +1963,14 @@
 
     applyFontScale();
     render();
+
+    sb.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        state.mode = 'academy';
+        state.showResetPassword = true;
+        render();
+      }
+    });
 
     sb.auth.getSession().then(({ data: { session } }) => {
       if (session && session.user) {
