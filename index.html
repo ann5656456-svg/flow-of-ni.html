@@ -222,7 +222,7 @@
 
     @keyframes fadeOverlay { from { opacity: 0; } to { opacity: 1; } }
 
-    /* 品牌故事：溫柔翻書與多頁切換動態 */
+    /* 品牌故事：固定高度，翻頁大小一致 */
     .book-modal-overlay {
       position: fixed; inset: 0; background: rgba(247, 245, 240, 0.80); backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px); z-index: 100; display: flex; align-items: center; justify-content: center;
@@ -234,11 +234,19 @@
       100% { opacity: 1; transform: rotateY(0deg) scale(1); }
     }
     .book-page {
-      width: 100%; max-width: 370px; max-height: 82vh; overflow-y: auto;
+      width: 100%;
+      max-width: 370px;
+      height: 460px;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
       background: linear-gradient(90deg, #F0ECE3 0%, #FBF9F5 4%, #FFFFFF 12%, #FFFFFF 100%);
-      border: 1px solid #E5E0D8; border-radius: 6px 20px 20px 6px; padding: 26px 24px 22px 26px;
+      border: 1px solid #E5E0D8;
+      border-radius: 6px 20px 20px 6px;
+      padding: 26px 24px 20px 26px;
       box-shadow: -6px 0 14px rgba(44, 42, 41, 0.06) inset, 0 18px 40px rgba(44, 42, 41, 0.12);
-      transform-origin: left center; transform-style: preserve-3d;
+      transform-origin: left center;
+      transform-style: preserve-3d;
       animation: bookOpen 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @keyframes pageTurn {
@@ -257,7 +265,7 @@
     .book-nav-btn.primary { background: #4E5E58; border-color: #4E5E58; color: #FFFFFF; }
     .book-nav-btn:disabled { opacity: 0.35; cursor: default; }
 
-    /* 被愛小卡：溫柔浮現動態 */
+    /* 被愛小卡 */
     .love-modal-overlay {
       position: fixed; inset: 0; background: rgba(247, 245, 240, 0.80); backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px); z-index: 100; display: flex; align-items: center; justify-content: center;
@@ -335,9 +343,13 @@
       selectedEl: 'wood',
       fiveInfoKey: '',
       selectedNutrient: 'water',
+      showNutrientTag: false,
+      nutrientView: 'normal', // 'normal' | 'ghost'
       practiceTab: 'breath',
       selectedOil: 'lavender',
+      showOilChem: false,
       selectedStretch: 'downdog',
+      showStretchArea: false,
       meridianTab: 0,
       showHourHabit: false,
       selectedHollow: 'elbow',
@@ -361,7 +373,8 @@
       selectedServices: [],
       openSvcCats: [],
       bookingDraft: { name: '', contact: '', teacher: '', date: '', time: '', note: '' },
-      bookings: []
+      bookings: [],
+      accessRequests: []
     };
 
     function applyFontScale() {
@@ -522,19 +535,9 @@
       if (!name || !contact) return;
 
       const btn = e.target.querySelector('button[type="submit"]');
-      let statusEl = document.getElementById('apStatus');
-      if (!statusEl) {
-        statusEl = document.createElement('div');
-        statusEl.id = 'apStatus';
-        statusEl.style.cssText = 'margin-top:10px;font-size:12px;line-height:1.5;text-align:center;';
-        btn.parentNode.appendChild(statusEl);
-      }
-
       const oldText = btn.textContent;
       btn.disabled = true;
       btn.textContent = state.lang === 'zh' ? '送出申請中…' : 'Sending...';
-      statusEl.style.color = '#5E5A56';
-      statusEl.textContent = state.lang === 'zh' ? '正在傳送資料，請稍候…' : 'Sending request...';
 
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 8000);
@@ -555,20 +558,21 @@
         clearTimeout(timer);
 
         if (res.ok) {
-          statusEl.style.color = '#2E6F4E';
-          statusEl.textContent = state.lang === 'zh'
-            ? '✅ 已成功送出開通申請！審核完畢後將主動聯繫您。'
-            : '✅ Request sent! We will contact you soon.';
-          e.target.reset();
+          state.accessRequests.unshift({
+            name,
+            contact,
+            note: note || (state.lang === 'zh' ? '無' : 'None'),
+            time: new Date().toLocaleString('zh-TW', { hour12: false })
+          });
+          showToast(state.lang === 'zh' ? '已送出開通申請！審核後將聯繫您' : 'Request sent!');
+          render();
+          return;
         } else {
           throw new Error('Server error');
         }
       } catch (err) {
         clearTimeout(timer);
-        statusEl.style.color = '#9B4D42';
-        statusEl.textContent = state.lang === 'zh'
-          ? '⚠️ 傳送逾時或網路異常，請重新整理網頁再試一次，或直接截圖傳給主理人。'
-          : '⚠️ Connection timeout. Please refresh the page and try again.';
+        showToast(state.lang === 'zh' ? '傳送失敗或逾時，請稍後再試' : 'Connection error, please retry.');
       } finally {
         btn.disabled = false;
         btn.textContent = oldText;
@@ -738,13 +742,130 @@
     ];
 
     const NUTRIENTS = [
-      { id: 'water', shortZh: '水分', shortEn: 'Water', titleZh: '水分', titleEn: 'Water', tagZh: '筋膜滑動', tagEn: 'Fascia Glide', roleZh: '筋膜滑動與代謝介質。缺水的筋膜容易乾澀沾黏，按完的代謝廢物也排不掉。', roleEn: 'Key medium for fascia glide and metabolism. Dehydrated fascia feels stiff and tight.', signalZh: '肌肉乾硬緊繃、易疲勞、按摩後容易頭暈或異常痠痛。', signalEn: 'Stiff dry muscles, easy fatigue, or dizziness/soreness after bodywork.', adviceZh: '療癒前後慢慢喝溫開水，避免冰飲（冰水易使微循環收縮）。', adviceEn: 'Sip warm water slowly before and after sessions; skip iced drinks.' },
-      { id: 'protein', shortZh: '蛋白質', shortEn: 'Protein', titleZh: '蛋白質', titleEn: 'Protein', tagZh: '組織修復', tagEn: 'Tissue Repair', roleZh: '組織修復的磚塊。肌肉纖維、韌帶與膠原蛋白修復的核心原料。', roleEn: 'Building blocks for repairing muscle fibers, ligaments, and collagen.', signalZh: '恢復慢、容易虛累、肌肉缺乏彈性與支撐力。', signalEn: 'Slow recovery, low stamina, or muscles lacking elasticity.', adviceZh: '每餐保留一份優質原型蛋白（蛋、魚、豆類、原型肉類）。', adviceEn: 'Include a simple whole-food protein (eggs, fish, beans, lean meat) each meal.' },
-      { id: 'carbs', shortZh: '碳水', shortEn: 'Carbs', titleZh: '碳水化合物', titleEn: 'Carbohydrates', tagZh: '穩定能量', tagEn: 'Steady Energy', roleZh: '能量的即時燃料。提供大腦與神經穩定運作的能量，避免過度消耗肌肉。', roleEn: 'Steady fuel for the brain and nervous system, protecting muscle tissue.', signalZh: '午後斷電、手腳冰冷、情緒煩躁、一餓就無力。', signalEn: 'Afternoon crashes, cold hands/feet, irritability when hungry.', adviceZh: '優先選擇溫熱原型澱粉（地瓜、糙米、燕麥、南瓜），取代精緻糖與冷飲。', adviceEn: 'Choose warm whole carbs (sweet potato, brown rice, oats, pumpkin) over refined sugar.' },
-      { id: 'fats', shortZh: '好油脂', shortEn: 'Healthy Fats', titleZh: '脂質／好油脂', titleEn: 'Healthy Fats', tagZh: '柔潤抗發炎', tagEn: 'Lubrication', roleZh: '抗發炎與神經包覆。Omega-3 有助調節身體的慢性發炎反應。', roleEn: 'Supports nerve insulation and helps calm everyday inflammation.', signalZh: '身體常有莫名僵硬感、皮膚乾燥、關節活動乾澀。', signalEn: 'Unexplained stiffness, dry skin, or stiff-feeling joints.', adviceZh: '適度攝取深海魚、堅果、亞麻仁油或冷壓橄欖油，減少炸物。', adviceEn: 'Enjoy fatty fish, nuts, flaxseed oil, or olive oil; cut back on fried foods.' },
-      { id: 'vitamins', shortZh: '維生素', shortEn: 'Vitamins', titleZh: '維生素', titleEn: 'Vitamins', tagZh: '修復催化', tagEn: 'Catalysts', roleZh: '修復的催化劑。B 群參與神經與壓力調節；維生素 C 協助膠原合成。', roleEn: 'B-vitamins regulate stress and nerves; Vitamin C supports collagen.', signalZh: '淺眠多夢、壓力大易緊繃、嘴破、氣色暗沉。', signalEn: 'Light sleep, high stress tension, dull skin, or fatigue.', adviceZh: '配合季節多吃深綠色與各色蔬菜（呼應五行五色飲食）。', adviceEn: 'Eat colorful seasonal greens and vegetables alongside warm meals.' },
-      { id: 'minerals', shortZh: '礦物質', shortEn: 'Minerals', titleZh: '礦物質', titleEn: 'Minerals', tagZh: '放鬆開關', tagEn: 'Relaxation', roleZh: '肌肉收縮與放鬆開關。鎂負責放鬆與穩定神經；鈣負責收縮；鉀調節水分。', roleEn: 'Switches for muscle contraction and release—magnesium helps you unwind.', signalZh: '半夜易抽筋、眼皮跳、肩頸緊繃難放開、下肢易水腫。', signalEn: 'Night cramps, twitching eyelids, stubborn tight shoulders, or heavy legs.', adviceZh: '可從深綠色蔬菜、堅果、海帶、香蕉中補充；保健品建議諮詢醫師或藥師。', adviceEn: 'Get from greens, nuts, kelp, and bananas; ask a doctor before taking supplements.' }
+      {
+        id: 'water', shortZh: '水分', shortEn: 'Water', titleZh: '水分', titleEn: 'Water', tagZh: '筋膜滑動', tagEn: 'Fascia Glide',
+        roleZh: '筋膜滑動與代謝介質。缺水的筋膜容易乾澀沾黏，按完的代謝廢物也排不掉。',
+        roleEn: 'Key medium for fascia glide and metabolism. Dehydrated fascia feels stiff and tight.',
+        signalZh: '肌肉乾硬緊繃、易疲勞、按摩後容易頭暈或異常痠痛。',
+        signalEn: 'Stiff dry muscles, easy fatigue, or dizziness/soreness after bodywork.',
+        adviceZh: '療癒前後慢慢喝溫開水，避免冰飲（冰水易使微循環收縮）。',
+        adviceEn: 'Sip warm water slowly before and after sessions; skip iced drinks.',
+        tagTipZh: '筋膜就像包覆在肌肉外面、需要水分潤滑的薄紗。喝夠溫水能讓這層薄紗保持柔潤好滑動；缺水時它會變得乾澀沾黏，所以身體容易摸起來硬邦邦的，按完也比較容易覺得累或頭暈。',
+        tagTipEn: 'Fascia acts like a thin silk wrap around muscles that needs water to glide smoothly. Hydration keeps it supple; dehydration makes it feel sticky and stiff.'
+      },
+      {
+        id: 'protein', shortZh: '蛋白質', shortEn: 'Protein', titleZh: '蛋白質', titleEn: 'Protein', tagZh: '組織修復', tagEn: 'Tissue Repair',
+        roleZh: '組織修復的磚塊。肌肉纖維、韌帶與膠原蛋白修復的核心原料。',
+        roleEn: 'Building blocks for repairing muscle fibers, ligaments, and collagen.',
+        signalZh: '恢復慢、容易虛累、肌肉缺乏彈性與支撐力。',
+        signalEn: 'Slow recovery, low stamina, or muscles lacking elasticity.',
+        adviceZh: '每餐保留一份優質原型蛋白（蛋、魚、豆類、原型肉類）。',
+        adviceEn: 'Include a simple whole-food protein (eggs, fish, beans, lean meat) each meal.',
+        tagTipZh: '按摩幫你把緊繃的肌肉鬆開後，身體需要「磚塊」來把微細的疲勞組織重新修補好。蛋白質就是最關鍵的原料，補得夠，肌肉才會慢慢長回有彈性、能穩穩撐住關節的狀態。',
+        tagTipEn: 'After bodywork releases tension, the body needs building blocks to repair tired fibers. Enough protein helps muscles regain elasticity and steady joint support.'
+      },
+      {
+        id: 'carbs', shortZh: '碳水', shortEn: 'Carbs', titleZh: '碳水化合物', titleEn: 'Carbohydrates', tagZh: '穩定能量', tagEn: 'Steady Energy',
+        roleZh: '能量的即時燃料。提供大腦與神經穩定運作的能量，避免過度消耗肌肉。',
+        roleEn: 'Steady fuel for the brain and nervous system, protecting muscle tissue.',
+        signalZh: '午後斷電、手腳冰冷、情緒煩躁、一餓就無力。',
+        signalEn: 'Afternoon crashes, cold hands/feet, irritability when hungry.',
+        adviceZh: '優先選擇溫熱原型澱粉（地瓜、糙米、燕麥、南瓜），取代精緻糖與冷飲。',
+        adviceEn: 'Choose warm whole carbs (sweet potato, brown rice, oats, pumpkin) over refined sugar.',
+        tagTipZh: '大腦和神經系統每天都需要穩定的燃料。精緻糖會讓血糖像坐雲霄飛車一樣大起大落；改吃溫熱的原型澱粉（地瓜、南瓜、燕麥），能量會慢慢釋放，比較不會午後斷電、煩躁或手腳冰冷。',
+        tagTipEn: 'Your brain and nerves run best on steady fuel. Refined sugar spikes and crashes, whereas warm whole carbs release energy slowly to prevent afternoon fatigue.'
+      },
+      {
+        id: 'fats', shortZh: '好油脂', shortEn: 'Healthy Fats', titleZh: '脂質／好油脂', titleEn: 'Healthy Fats', tagZh: '柔潤抗發炎', tagEn: 'Lubrication',
+        roleZh: '抗發炎與神經包覆。Omega-3 有助調節身體的慢性發炎反應。',
+        roleEn: 'Supports nerve insulation and helps calm everyday inflammation.',
+        signalZh: '身體常有莫名僵硬感、皮膚乾燥、關節活動乾澀。',
+        signalEn: 'Unexplained stiffness, dry skin, or stiff-feeling joints.',
+        adviceZh: '適度攝取深海魚、堅果、亞麻仁油或冷壓橄欖油，減少炸物。',
+        adviceEn: 'Enjoy fatty fish, nuts, flaxseed oil, or olive oil; cut back on fried foods.',
+        tagTipZh: '好油脂就像幫神經與細胞膜塗上一層溫柔的保護油，也是調節日常微小發炎的幫手。很多人為了瘦完全不碰油，反而容易覺得皮膚乾、關節卡卡或莫名僵硬。',
+        tagTipEn: 'Healthy fats act like a gentle protective coat for nerves and cell membranes, helping calm everyday stiffness and dryness.'
+      },
+      {
+        id: 'vitamins', shortZh: '維生素', shortEn: 'Vitamins', titleZh: '維生素', titleEn: 'Vitamins', tagZh: '修復催化', tagEn: 'Catalysts',
+        roleZh: '修復的催化劑。B 群參與神經與壓力調節；維生素 C 協助膠原合成。',
+        roleEn: 'B-vitamins regulate stress and nerves; Vitamin C supports collagen.',
+        signalZh: '淺眠多夢、壓力大易緊繃、嘴破、氣色暗沉。',
+        signalEn: 'Light sleep, high stress tension, dull skin, or fatigue.',
+        adviceZh: '配合季節多吃深綠色與各色蔬菜（呼應五行五色飲食）。',
+        adviceEn: 'Eat colorful seasonal greens and vegetables alongside warm meals.',
+        tagTipZh: '如果蛋白質是磚塊，維生素就像是蓋房子時不可或缺的「工人與工具」。像是壓力大時 B 群消耗特別快，而維生素 C 則幫助把膠原蛋白穩穩合成出來，讓修復效率更好。',
+        tagTipEn: 'If protein is the brick, vitamins are the tools that put it together—B-vitamins help regulate stress while Vitamin C supports collagen repair.'
+      },
+      {
+        id: 'minerals', shortZh: '礦物質', shortEn: 'Minerals', titleZh: '礦物質', titleEn: 'Minerals', tagZh: '放鬆開關', tagEn: 'Relaxation',
+        roleZh: '肌肉收縮與放鬆開關。鎂負責放鬆與穩定神經；鈣負責收縮；鉀調節水分。',
+        roleEn: 'Switches for muscle contraction and release—magnesium helps you unwind.',
+        signalZh: '半夜易抽筋、眼皮跳、肩頸緊繃難放開、下肢易水腫。',
+        signalEn: 'Night cramps, twitching eyelids, stubborn tight shoulders, or heavy legs.',
+        adviceZh: '可從深綠色蔬菜、堅果、海帶、香蕉中補充；保健品建議諮詢醫師或藥師。',
+        adviceEn: 'Get from greens, nuts, kelp, and bananas; ask a doctor before taking supplements.',
+        tagTipZh: '肌肉就像一盞燈，鈣負責「打開收縮」，鎂負責「關掉放鬆」。如果一直處於高壓或缺乏礦物質，肌肉會停在緊繃狀態難以下班，就容易半夜抽筋或肩頸一直硬梆梆的。',
+        tagTipEn: 'Think of minerals as your muscle switch: calcium turns contraction on, while magnesium helps turn it off so tight shoulders and calves can truly let go.'
+      }
     ];
+
+    const NUTRIENT_GHOST = {
+      water: {
+        tagZh: '乾涸之絹', tagEn: 'Parched Silk',
+        roleZh: '夜深人靜，筋膜如乾涸之絹，寸步難行。施主若再以冰飲相逼，只怕微循環連夜收拾包袱，退守末梢，令閣下渾身如石像般僵直。',
+        roleEn: 'In the dead of night, fascia turns to parched silk. Drench it in iced drinks and circulation packs its bags, leaving you stiff as stone.',
+        signalZh: '肩背如鐵甲、轉身有微怨、推拿後頭暈目眩，皆是體內枯井告急之兆。',
+        signalEn: 'Armor-like shoulders and post-session dizziness—signs the inner well runs dry.',
+        adviceZh: '謹記以溫熱清泉徐徐潤之，切莫以寒冰相欺。',
+        adviceEn: 'Sip warm water slowly; spare the body from icy ambush.'
+      },
+      protein: {
+        tagZh: '修補磚瓦', tagEn: 'Brick & Mortar',
+        roleZh: '推拿散去陳年鬱結，城牆亟待修補。然工匠兩手空空，無磚瓦可用，只能嘆氣離去，任由肌理日漸鬆垮無力。',
+        roleEn: 'After bodywork clears old knots, the walls need repair—yet the masons stand empty-handed without bricks.',
+        signalZh: '元氣復原緩慢、四肢綿軟、肌肉失卻彈性，彷彿城樓失修。',
+        signalEn: 'Slow recovery, low stamina, and muscles lacking bounce.',
+        adviceZh: '每膳備妥蛋、魚、豆、肉之原型良材，莫讓體內工匠做白工。',
+        adviceEn: 'Offer whole protein each meal so your inner builders can do their work.'
+      },
+      carbs: {
+        tagZh: '糧草中斷', tagEn: 'Rations Cut',
+        roleZh: '大腦府衙午間未收原型糧草之預算，申時未至便拉下鐵門，派『煩躁』與『手腳冰冷』二吏巡街抗議。',
+        roleEn: 'Denied whole-grain rations at noon, the Brain Office shuts down early and sends Irritability & Cold Hands to protest.',
+        signalZh: '午後斷電、一餓即怒、指尖寒涼，皆因精糖如曇花一現，燃盡即熄。',
+        signalEn: 'Afternoon crashes and hangry sighs—refined sugar flares fast and vanishes.',
+        adviceZh: '以溫熱地瓜、糙米、南瓜為軍糧，方能綿延穩健之氣。',
+        adviceEn: 'Fuel with warm sweet potato, brown rice, or pumpkin for steady fire.'
+      },
+      fats: {
+        tagZh: '枯燥機關', tagEn: 'Dry Hinges',
+        roleZh: '閣下為求輕盈而滴油不沾，遂使關節門軸乾澀生鏽，神經包覆薄如蟬翼，稍有風吹草動便隱隱作痛。',
+        roleEn: 'Shunning all oil leaves joint hinges creaking and nerves thinly wrapped against the chill.',
+        signalZh: '莫名僵硬、肌膚乾燥、活動時宛如老舊木門「嘎吱」作響。',
+        signalEn: 'Unexplained stiffness, dry skin, and joints that feel rusty.',
+        adviceZh: '酌取深海魚、堅果、冷壓橄欖油以潤其軸，莫將好油錯殺。',
+        adviceEn: 'Welcome omega-rich fish, nuts, and olive oil to quiet the hinges.'
+      },
+      vitamins: {
+        tagZh: '催工令箭', tagEn: 'Foreman’s Call',
+        roleZh: '即便磚瓦齊備，若無維生素這班督工催促，膠原蛋白依舊懶散怠工，令閣下夜裡多夢、氣色蒙塵。',
+        roleEn: 'Even with bricks stacked high, without vitamins calling the shots, collagen repair lounges idle.',
+        signalZh: '淺眠驚夢、壓力重時如臨大敵、口舌易破，實乃幕後人手不足。',
+        signalEn: 'Light sleep, frayed nerves, and dullness—the backstage crew is short-handed.',
+        adviceZh: '隨四時採食五色時蔬，為修復大軍補齊令箭。',
+        adviceEn: 'Gather colorful seasonal greens to keep the backstage crew thriving.'
+      },
+      minerals: {
+        tagZh: '將軍離席', tagEn: 'General Absent',
+        roleZh: '子時三刻，小腿忽起驚雷！非鬼壓床也，乃『鎂將軍』離席，『鈣都尉』獨斷專行，令肌肉徹夜立正，不得安歇。',
+        roleEn: 'At the stroke of midnight, a calf cramp strikes! No ghost—General Magnesium left early, leaving Captain Calcium holding the muscle hostage.',
+        signalZh: '半夜抽筋、眼皮跳個不停、肩頸如鐵板一塊，皆因放鬆開關失靈。',
+        signalEn: 'Night cramps, twitching eyelids, and shoulders stuck on “on.”',
+        adviceZh: '速以深綠蔬菜、黑芝麻、核桃請回將軍；若欲另服補劑，仍須請示醫藥大人。',
+        adviceEn: 'Summon General Magnesium back with leafy greens, black sesame, and walnuts.'
+      }
+    };
 
     const MERIDIAN_HOURS = [
       { h: 23, zhi: '子時', span: '23:00–01:00', name: '膽經', nameEn: 'Gallbladder', tip: '一天的修復起點，陽氣初生。此時應放下手機進入熟睡，幫助身體啟動深層修復與調節。', tipEn: 'Start of deep repair. Put away screens and fall asleep to support nightly restoration.', habit: '熟睡養膽', habitEn: 'Deep Sleep' },
@@ -920,7 +1041,7 @@
       state.stretchTimer = setInterval(() => {
         state.stretchSec--;
         const elapsed = state.stretchGoal - state.stretchSec;
-        const deg = (elapsed / state.stretchGoal) * 360;
+        const deg = (elapsed / 60) * 360;
         const hand = document.getElementById('stretchHand');
         const txt = document.getElementById('stretchClockText');
         if (hand) hand.setAttribute('transform', `rotate(${deg} 60 60)`);
@@ -1088,6 +1209,19 @@
           </div>
           <button class="btn btn-primary" type="submit">${zh ? '送出開通申請' : 'Submit Request'}</button>
         </form>
+
+        ${state.accessRequests.length ? `
+          <div class="card card-soft">
+            <strong>${zh ? '我的開通申請紀錄' : 'Your Access Requests'}</strong>
+            ${state.accessRequests.map(r => `
+              <div style="font-size:13px;margin-top:8px;line-height:1.6;border-top:1px dashed rgba(0,0,0,0.08);padding-top:6px;">
+                <div><strong>${r.name}</strong>（${r.contact}）</div>
+                <div style="color:var(--muted);">${zh ? '說明：' : 'Note: '}${r.note}</div>
+                <div style="font-size:11px;color:var(--accent);margin-top:2px;">${zh ? '已送出｜' : 'Sent | '}${r.time}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
       `;
     }
 
@@ -1126,7 +1260,7 @@
                     <button type="button" onclick="state.showBrandStory=false;render();" style="background:none;border:none;font-size:18px;color:#5E5A56;cursor:pointer;padding:2px 6px;">✕</button>
                   </div>
 
-                  <div key="${state.storyPage}" class="book-page-turn" style="min-height:210px;display:flex;flex-direction:column;justify-content:center;">
+                  <div key="${state.storyPage}" class="book-page-turn" style="flex:1;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;padding-right:4px;">
                     <div style="font-size:19px;font-weight:700;color:#2C2A29;margin-bottom:14px;letter-spacing:0.4px;">
                       ${zh ? p.titleZh : p.titleEn}
                     </div>
@@ -1280,52 +1414,133 @@
           ` : `
             <h2 class="section-title" style="margin-bottom:10px;">
               ${zh ? '人體六大營養素' : '6 Essential Nutrients'}
-              <span class="tag">${zh ? '療癒修復視角' : 'Recovery View'}</span>
+              <button type="button" onclick="state.nutrientView=(state.nutrientView==='normal'?'ghost':'normal');render();" style="border:1px solid ${state.nutrientView === 'ghost' ? '#4E5E58' : '#DFD7CC'};background:${state.nutrientView === 'ghost' ? '#4E5E58' : '#E8ECEA'};color:${state.nutrientView === 'ghost' ? '#FFFFFF' : '#3A5A4B'};font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.18s;white-space:nowrap;">
+                ${state.nutrientView === 'ghost'
+                  ? (zh ? '🕯 子時志怪版 ⇄' : '🕯 Ghost Mode ⇄')
+                  : (zh ? '療癒修復視角 ⇄' : 'Wellness View ⇄')}
+              </button>
             </h2>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
               ${NUTRIENTS.map(n => `
-                <button onclick="state.selectedNutrient='${n.id}';render();" style="border:1px solid ${n.id === state.selectedNutrient ? '#4E5E58' : 'var(--border)'};background:${n.id === state.selectedNutrient ? '#4E5E58' : 'var(--surface)'};border-radius:12px;padding:10px 6px;font-size:12px;font-weight:${n.id === state.selectedNutrient ? '700' : '600'};color:${n.id === state.selectedNutrient ? '#FFFFFF' : 'var(--ink)'};cursor:pointer;font-family:inherit;transition:all 0.15s;">
+                <button onclick="state.selectedNutrient='${n.id}';state.showNutrientTag=false;render();" style="border:1px solid ${n.id === state.selectedNutrient ? '#4E5E58' : 'var(--border)'};background:${n.id === state.selectedNutrient ? '#4E5E58' : 'var(--surface)'};border-radius:12px;padding:10px 6px;font-size:12px;font-weight:${n.id === state.selectedNutrient ? '700' : '600'};color:${n.id === state.selectedNutrient ? '#FFFFFF' : 'var(--ink)'};cursor:pointer;font-family:inherit;transition:all 0.15s;">
                   ${zh ? n.shortZh : n.shortEn}
                 </button>
               `).join('')}
             </div>
 
-            <div class="card card-soft" style="padding:18px 16px;">
-              <div style="margin-bottom:12px;">
-                <div style="font-size:18px;font-weight:700;color:#2C2A29;margin-bottom:6px;">${zh ? nu.titleZh : nu.titleEn}</div>
-                <span style="display:inline-block;background:#FFFFFF;border:1px solid #DFD7CC;color:#5E4B39;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;">${zh ? nu.tagZh : nu.tagEn}</span>
-              </div>
-              <div style="font-size:13.5px;line-height:1.7;margin-bottom:12px;color:#2C2A29;">
-                ${zh ? nu.roleZh : nu.roleEn}
-              </div>
-              <div style="font-size:12.5px;line-height:1.65;color:#2C2A29;padding-top:10px;border-top:1px dashed rgba(0,0,0,0.12);">
-                <div style="margin-bottom:6px;"><strong>${zh ? '常見訊號：' : 'Signs: '}</strong>${zh ? nu.signalZh : nu.signalEn}</div>
-                <div style="color:#3A5A4B;"><strong>${zh ? '溫熱建議：' : 'Tip: '}</strong>${zh ? nu.adviceZh : nu.adviceEn}</div>
-              </div>
-            </div>
+            ${(() => {
+              const isGhost = state.nutrientView === 'ghost';
+              const g = NUTRIENT_GHOST[nu.id];
+              return `
+                <div class="card card-soft" style="padding:18px 16px;background:${isGhost ? '#EFEAE1' : 'var(--accent-soft)'};transition:background 0.25s;">
+                  <div style="margin-bottom:12px;">
+                    <div style="font-size:18px;font-weight:700;color:#2C2A29;margin-bottom:6px;">
+                      ${zh ? nu.titleZh : nu.titleEn}
+                    </div>
+                    <button type="button" onclick="state.showNutrientTag=!state.showNutrientTag;render();" style="display:inline-flex;align-items:center;gap:4px;background:${state.showNutrientTag ? '#4E5E58' : '#FFFFFF'};border:1px solid ${state.showNutrientTag ? '#4E5E58' : '#DFD7CC'};color:${state.showNutrientTag ? '#FFFFFF' : '#5E4B39'};font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.15s;">
+                      <span>${isGhost ? (zh ? g.tagZh : g.tagEn) : (zh ? nu.tagZh : nu.tagEn)}</span>
+                      <span style="font-size:10px;opacity:0.8;">${state.showNutrientTag ? '▴' : '▾'}</span>
+                    </button>
+                    ${state.showNutrientTag && nu.tagTipZh ? `
+                      <div style="background:#FFFFFF;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:12.5px;line-height:1.65;color:#2C2A29;">
+                        <strong style="color:#3A5A4B;">${zh ? '療癒小百科：' : 'Wellness Note: '}</strong>
+                        ${zh ? nu.tagTipZh : nu.tagTipEn}
+                      </div>
+                    ` : ''}
+                  </div>
+                  <div style="font-size:13.5px;line-height:1.75;margin-bottom:12px;color:#2C2A29;">
+                    ${isGhost ? (zh ? g.roleZh : g.roleEn) : (zh ? nu.roleZh : nu.roleEn)}
+                  </div>
+                  <div style="font-size:12.5px;line-height:1.65;color:#2C2A29;padding-top:10px;border-top:1px dashed rgba(0,0,0,0.12);">
+                    <div style="margin-bottom:6px;"><strong>${zh ? (isGhost ? '案發徵兆：' : '常見訊號：') : 'Signs: '}</strong>${isGhost ? (zh ? g.signalZh : g.signalEn) : (zh ? nu.signalZh : nu.signalEn)}</div>
+                    <div style="color:${isGhost ? '#5E4B39' : '#3A5A4B'};"><strong>${zh ? (isGhost ? '道長叮嚀：' : '溫熱建議：') : 'Tip: '}</strong>${isGhost ? (zh ? g.adviceZh : g.adviceEn) : (zh ? nu.adviceZh : nu.adviceEn)}</div>
+                  </div>
+                </div>
+              `;
+            })()}
           `}
         `;
       }
 
       if (state.tab === 2) {
         const OILS = [
-          { id: 'lavender', zh: '真正薰衣草', en: 'Lavender', tagZh: '睡前安神', tagEn: 'Deep Sleep', tipZh: '滴 1 滴在掌心搓熱，雙手輕拱蓋住鼻口，跟著 4-7-8 呼吸把一天的思緒慢慢放下來。', tipEn: 'Warm 1 drop in your palms, cup over your nose, and unwind with 4-7-8 breathing.' },
-          { id: 'bergamot', zh: '佛手柑', en: 'Bergamot', tagZh: '舒緩緊繃', tagEn: 'Mood Ease', tipZh: '清新的柑橘調像午後陽光，適合心煩或胸口悶時聞香深呼吸，讓眉頭自然鬆開。', tipEn: 'Bright citrus aroma for easing restlessness and chest tightness with slow exhales.' },
-          { id: 'cedar', zh: '大西洋雪松', en: 'Cedarwood', tagZh: '沉靜扎根', tagEn: 'Grounding', tipZh: '溫潤木質調能把浮在頭頂的焦慮拉回身體，適合搭配睡前靜坐或溫水泡腳。', tipEn: 'Warm woody notes to ground scattered thoughts before sleep or during a foot soak.' },
-          { id: 'eucalyptus', zh: '尤加利', en: 'Eucalyptus', tagZh: '開胸深呼', tagEn: 'Open Breath', tipZh: '透亮的草本氣息，適合久坐覺得呼吸淺短、鼻塞或肩頸僵硬時輕輕聞嗅。', tipEn: 'Crisp herbal scent to open the chest when breathing feels shallow after sitting.' }
+          {
+            id: 'lavender', zh: '真正薰衣草', en: 'Lavender', tagZh: '睡前安神', tagEn: 'Deep Sleep',
+            tipZh: '柔和微甜的草本花香，像被溫熱的棉被輕輕包住。適合整天思緒停不下來、肩頸緊繃或準備入睡時陪伴自己。',
+            tipEn: 'Soft herbal-floral warmth like a comforting blanket—ideal when your mind is racing or winding down for sleep.',
+            chemZh: '主要成分：乙酸沉香酯、沉香醇（酯類＋單萜醇）——有助於安撫緊繃的交感神經、放鬆肌肉張力，陪伴身心進入深層休息。',
+            chemEn: 'Key compounds: Linalyl acetate & linalool (esters + monoterpenols) — help calm the nervous system and ease muscle tension for restful sleep.'
+          },
+          {
+            id: 'bergamot', zh: '佛手柑', en: 'Bergamot', tagZh: '舒緩緊繃', tagEn: 'Mood Ease',
+            tipZh: '清新的柑橘調像午後陽光，適合心煩或胸口悶時聞香深呼吸，讓眉頭自然鬆開。',
+            tipEn: 'Bright citrus aroma like afternoon sunlight—helps ease restlessness and chest tightness with slow exhales.',
+            chemZh: '主要成分：檸檬烯、乙酸沉香酯——溫和提振低落情緒、幫助釋放胸口悶緊感與日常壓力。',
+            chemEn: 'Key compounds: Limonene & linalyl acetate — gently lift low mood and soften chest tightness and everyday stress.'
+          },
+          {
+            id: 'cedar', zh: '大西洋雪松', en: 'Cedarwood', tagZh: '沉靜扎根', tagEn: 'Grounding',
+            tipZh: '溫潤木質調能把浮在頭頂的焦慮拉回身體，適合搭配睡前靜坐或溫水泡腳。',
+            tipEn: 'Warm woody notes to ground scattered thoughts back into the body before sleep or during a foot soak.',
+            chemZh: '主要成分：倍半萜烯（大西洋酮）、雪松醇——作用深沉緩慢，能幫助過度運轉的大腦降速，帶來安穩與扎根感。',
+            chemEn: 'Key compounds: Sesquiterpenes & cedrol — slow down an overactive mind and bring a grounded sense of calm.'
+          },
+          {
+            id: 'eucalyptus', zh: '尤加利', en: 'Eucalyptus', tagZh: '開胸深呼', tagEn: 'Open Breath',
+            tipZh: '透亮的草本氣息，適合久坐覺得呼吸淺短、鼻塞或肩頸僵硬時輕輕聞嗅。',
+            tipEn: 'Crisp herbal scent to open the chest when breathing feels shallow or neck stiff after sitting.',
+            chemZh: '主要成分：1,8-桉油醇（氧化物類）——帶來清新通透感，協助打開胸廓、讓呼吸變得順暢而深入。',
+            chemEn: 'Key compounds: 1,8-Cineole (oxide) — brings crisp clarity that encourages fuller, easier breathing.'
+          }
         ];
         const STRETCHES = [
-          { id: 'downdog', zh: '下犬式', en: 'Downward Dog', areaZh: '全背・後腿・肩膀', areaEn: 'Full Back & Hamstrings', howZh: '雙手與肩同寬推地，臀部往斜上方推高成倒 V 字。膝蓋可以微彎，腳跟不用硬踩到地，讓脊椎自然拉長。', howEn: 'Press hands into the floor and lift hips high into an inverted V. Keep knees slightly bent so the spine lengthens.' },
-          { id: 'child', zh: '嬰兒式', en: 'Child’s Pose', areaZh: '下背・臀部・安心', areaEn: 'Lower Back & Hips', howZh: '雙膝打開與墊子同寬、大腳趾相碰，臀部坐向腳跟，額頭輕放地面或墊子，雙手向前延伸放鬆肩膀。', howEn: 'Sit hips back toward heels, rest forehead on the floor or pillow, and reach arms gently forward.' },
-          { id: 'catcow', zh: '貓牛式', en: 'Cat-Cow', areaZh: '整條脊椎流動', areaEn: 'Spinal Mobility', howZh: '四足跪姿，吸氣時微沉腹部、胸口抬高（牛式）；吐氣時背往上拱起、下巴微收（貓式），順著呼吸慢做 5 回。', howEn: 'Inhale as you soften the belly and lift the chest; exhale to round the spine gently. Repeat 5 slow rounds.' },
-          { id: 'neck', zh: '肩頸側拉', en: 'Neck Side Tilt', areaZh: '上斜方肌・側頸', areaEn: 'Upper Neck & Traps', howZh: '坐姿挺直，右手輕扶頭部左側，吐氣時輕輕向右倒，左手自然垂下放鬆，不聳肩、不硬拉。', howEn: 'Sit tall, place right hand lightly on left side of head, exhale and tilt gently right without shrugging.' },
-          { id: 'chest', zh: '開胸擴背', en: 'Chest Opener', areaZh: '胸大肌・圓肩', areaEn: 'Chest & Shoulders', howZh: '雙手在背後交握或扶門框，吸氣時胸口溫柔往前打開，吐氣時感受肩胛骨慢慢往下沉。', howEn: 'Clasp hands behind your back or hold a doorframe; inhale to open chest, exhale to drop shoulders.' },
-          { id: 'knee', zh: '仰躺抱膝', en: 'Knee-to-Chest', areaZh: '下背・腰椎舒緩', areaEn: 'Lower Back Relief', howZh: '仰躺在床或瑜珈墊上，雙膝慢慢抱向胸口，隨著呼吸輕輕左右搖晃，像幫腰椎做溫柔按摩。', howEn: 'Lie on your back, hug both knees gently to your chest, and rock softly side to side.' }
+          {
+            id: 'downdog', zh: '下犬式', en: 'Downward Dog', areaZh: '全背・後腿・肩膀', areaEn: 'Full Back & Hamstrings',
+            howZh: '雙手與肩同寬推地，臀部往斜上方推高成倒 V 字。膝蓋可以微彎，腳跟不用硬踩到地，讓脊椎自然拉長。',
+            howEn: 'Press hands into the floor and lift hips high into an inverted V. Keep knees slightly bent so the spine lengthens.',
+            areaTipZh: '久坐或站了一整天後，背部豎脊肌、肩膀與大腿後側（膕繩肌）最容易縮短緊繃。倒 V 字伸展能讓地心引力溫柔拉開整條後側筋膜線，同時幫頭部帶來一點新鮮循環。',
+            areaTipEn: 'Sitting or standing all day shortens the spine, shoulders, and hamstrings. This inverted V gently lengthens the entire posterior chain while refreshing circulation to the head.'
+          },
+          {
+            id: 'child', zh: '嬰兒式', en: 'Child’s Pose', areaZh: '下背・臀部・安心', areaEn: 'Lower Back & Hips',
+            howZh: '雙膝打開與墊子同寬、大腳趾相碰，臀部坐向腳跟，額頭輕放地面或墊子，雙手向前延伸放鬆肩膀。',
+            howEn: 'Sit hips back toward heels, rest forehead on the floor or pillow, and reach arms gently forward.',
+            areaTipZh: '下背（腰方肌）與臀部深層肌肉長時間撐著身體重量，容易又痠又緊。往前俯趴能卸除腰椎壓力，而額頭輕靠地面的觸感也能向神經系統發送「安全、可以休息了」的訊號。',
+            areaTipEn: 'Lower back and deep hip muscles carry weight all day. Folding forward unloads the lumbar spine, while resting your forehead signals safety and calm to the nervous system.'
+          },
+          {
+            id: 'catcow', zh: '貓牛式', en: 'Cat-Cow', areaZh: '整條脊椎流動', areaEn: 'Spinal Mobility',
+            howZh: '四足跪姿，吸氣時微沉腹部、胸口抬高（牛式）；吐氣時背往上拱起、下巴微收（貓式），順著呼吸慢做 5 回。',
+            howEn: 'Inhale as you soften the belly and lift the chest; exhale to round the spine gently. Repeat 5 slow rounds.',
+            areaTipZh: '脊椎每一節之間的筋膜與小關節，就像需要潤滑的鏈條。配合一吸一吐慢慢凹背與拱背，能喚醒僵硬的胸椎與腰椎，減少久坐後的背痛與卡卡感。',
+            areaTipEn: 'The small joints and fascia along your spine love gentle motion. Moving smoothly with your breath lubricates the thoracic and lumbar spine, easing stiffness from sitting.'
+          },
+          {
+            id: 'neck', zh: '肩頸側拉', en: 'Neck Side Tilt', areaZh: '上斜方肌・側頸', areaEn: 'Upper Neck & Traps',
+            howZh: '坐姿挺直，右手輕扶頭部左側，吐氣時輕輕向右倒，左手自然垂下放鬆，不聳肩、不硬拉。',
+            howEn: 'Sit tall, place right hand lightly on left side of head, exhale and tilt gently right without shrugging.',
+            areaTipZh: '低頭滑手機或聳肩打字時，上斜方肌與側頸肌群最容易長時間處於縮短緊繃。溫柔拉長能幫助減輕頭部沉重感、眼周疲勞與肩頸僵硬。',
+            areaTipEn: 'Upper traps and side neck muscles tighten easily during screen time. Gentle lengthening helps lighten head heaviness, eye fatigue, and shoulder stiffness.'
+          },
+          {
+            id: 'chest', zh: '開胸擴背', en: 'Chest Opener', areaZh: '胸大肌・圓肩', areaEn: 'Chest & Shoulders',
+            howZh: '雙手在背後交握或扶門框，吸氣時胸口溫柔往前打開，吐氣時感受肩胛骨慢慢往下沉。',
+            howEn: 'Clasp hands behind your back or hold a doorframe; inhale to open chest, exhale to drop shoulders.',
+            areaTipZh: '日常打字、抱小孩或看手機容易讓胸大肌與胸小肌縮短，把肩膀往前拉成圓肩駝背。先把前側胸口溫柔打開，後背才能真正鬆開，呼吸也會立刻變深。',
+            areaTipEn: 'Typing, carrying, or scrolling shortens the chest muscles and pulls shoulders forward. Gently opening the front body lets the upper back release and deepens your breath.'
+          },
+          {
+            id: 'knee', zh: '仰躺抱膝', en: 'Knee-to-Chest', areaZh: '下背・腰椎舒緩', areaEn: 'Lower Back Relief',
+            howZh: '仰躺在床或瑜珈墊上，雙膝慢慢抱向胸口，隨著呼吸輕輕左右搖晃，像幫腰椎做溫柔按摩。',
+            howEn: 'Lie on your back, hug both knees gently to your chest, and rock softly side to side.',
+            areaTipZh: '久站或穿一整天鞋子容易讓骨盆前傾、腰椎受壓緊繃。抱膝輕晃能溫柔拉開下背與臀大肌，像幫疲憊的腰椎做了一場睡前搖籃按摩。',
+            areaTipEn: 'Standing all day compresses the lower back. Hugging your knees and rocking softly releases the lumbar spine and glutes like a gentle bedtime massage.'
+          }
         ];
         const oil = OILS.find(o => o.id === state.selectedOil) || OILS[0];
         const st = STRETCHES.find(x => x.id === state.selectedStretch) || STRETCHES[0];
         const elapsed = state.stretchGoal - state.stretchSec;
-        const deg = (elapsed / state.stretchGoal) * 360;
+        const deg = (elapsed / 60) * 360;
 
         return `
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#E8E3DA;padding:4px;border-radius:12px;margin-bottom:14px;">
@@ -1354,11 +1569,25 @@
             <div class="card card-soft" style="padding:16px;">
               <div style="margin-bottom:10px;">
                 <strong style="font-size:14px;display:block;margin-bottom:6px;">${zh ? '搭配精油・聞香小儀式' : 'Aromatherapy Pairing'}</strong>
-                <span style="display:inline-block;background:#FFFFFF;border:1px solid #DFD7CC;color:#5E4B39;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;">${zh ? oil.tagZh : oil.tagEn}</span>
+                <div style="font-size:12px;color:#5E5A56;line-height:1.65;margin-bottom:10px;padding-bottom:8px;border-bottom:1px dashed rgba(0,0,0,0.1);">
+                  ${zh
+                    ? '共同原則：滴 1 滴在掌心搓熱，雙手輕拱蓋住鼻口，跟著 4-7-8 呼吸慢慢吸嗅即可。'
+                    : 'How to use: Warm 1 drop in your palms, cup over your nose, and inhale slowly with 4-7-8 breathing.'}
+                </div>
+                <button type="button" onclick="state.showOilChem=!state.showOilChem;render();" style="display:inline-flex;align-items:center;gap:4px;background:${state.showOilChem ? '#4E5E58' : '#FFFFFF'};border:1px solid ${state.showOilChem ? '#4E5E58' : '#DFD7CC'};color:${state.showOilChem ? '#FFFFFF' : '#5E4B39'};font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.15s;">
+                  <span>${zh ? oil.tagZh : oil.tagEn}</span>
+                  <span style="font-size:10px;opacity:0.8;">${state.showOilChem ? '▴' : '▾'}</span>
+                </button>
+                ${state.showOilChem ? `
+                  <div style="background:#FFFFFF;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:10px 0 4px;font-size:12.5px;line-height:1.65;color:#2C2A29;">
+                    <strong style="color:#3A5A4B;">${zh ? '化學成分小科普：' : 'Chemistry Note: '}</strong>
+                    ${zh ? oil.chemZh : oil.chemEn}
+                  </div>
+                ` : ''}
               </div>
               <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;">
                 ${OILS.map(o => `
-                  <button onclick="state.selectedOil='${o.id}';render();" style="border:1px solid ${o.id === state.selectedOil ? '#4E5E58' : '#DFD7CC'};background:${o.id === state.selectedOil ? '#4E5E58' : '#FFFFFF'};border-radius:10px;padding:7px 4px;font-size:11px;font-weight:${o.id === state.selectedOil ? '700' : '600'};color:${o.id === state.selectedOil ? '#FFFFFF' : '#3E3A37'};cursor:pointer;font-family:inherit;">
+                  <button onclick="state.selectedOil='${o.id}';state.showOilChem=false;render();" style="border:1px solid ${o.id === state.selectedOil ? '#4E5E58' : '#DFD7CC'};background:${o.id === state.selectedOil ? '#4E5E58' : '#FFFFFF'};border-radius:10px;padding:7px 4px;font-size:11px;font-weight:${o.id === state.selectedOil ? '700' : '600'};color:${o.id === state.selectedOil ? '#FFFFFF' : '#3E3A37'};cursor:pointer;font-family:inherit;">
                     ${zh ? o.zh : o.en}
                   </button>
                 `).join('')}
@@ -1377,7 +1606,7 @@
                 </div>
               </div>
               <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
-                ${zh ? '每動作建議 30 秒到 1 分鐘，讓筋膜完整舒展。' : 'Hold 30s to 1 min per pose so the fascia releases fully.'}
+                ${zh ? '每動作建議 30 秒到 1 分鐘，讓筋膜完整舒展（30s 跑半圈、60s 一圈）。' : 'Hold 30s to 1 min per pose (30s = half turn, 60s = full turn).'}
               </div>
 
               <div class="clock-wrap">
@@ -1407,7 +1636,7 @@
 
             <div class="chip-row" style="margin-bottom:12px;">
               ${STRETCHES.map(item => `
-                <button onclick="state.selectedStretch='${item.id}';render();" class="chip ${item.id === state.selectedStretch ? 'active' : ''}" style="padding:8px 14px;font-size:13px;background:${item.id === state.selectedStretch ? '#4E5E58' : '#FFFFFF'};border-color:${item.id === state.selectedStretch ? '#4E5E58' : '#DFD7CC'};color:${item.id === state.selectedStretch ? '#FFFFFF' : '#3E3A37'};">
+                <button onclick="state.selectedStretch='${item.id}';state.showStretchArea=false;render();" class="chip ${item.id === state.selectedStretch ? 'active' : ''}" style="padding:8px 14px;font-size:13px;background:${item.id === state.selectedStretch ? '#4E5E58' : '#FFFFFF'};border-color:${item.id === state.selectedStretch ? '#4E5E58' : '#DFD7CC'};color:${item.id === state.selectedStretch ? '#FFFFFF' : '#3E3A37'};">
                   ${zh ? item.zh : item.en}
                 </button>
               `).join('')}
@@ -1416,9 +1645,16 @@
             <div class="card card-soft" style="padding:18px 16px;">
               <div style="margin-bottom:12px;">
                 <div style="font-size:18px;font-weight:700;color:#2C2A29;margin-bottom:6px;">${zh ? st.zh : st.en}</div>
-                <span style="display:inline-block;background:#FFFFFF;border:1px solid #DFD7CC;color:#5E4B39;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;">
-                  ${zh ? st.areaZh : st.areaEn}
-                </span>
+                <button type="button" onclick="state.showStretchArea=!state.showStretchArea;render();" style="display:inline-flex;align-items:center;gap:4px;background:${state.showStretchArea ? '#4E5E58' : '#FFFFFF'};border:1px solid ${state.showStretchArea ? '#4E5E58' : '#DFD7CC'};color:${state.showStretchArea ? '#FFFFFF' : '#5E4B39'};font-size:11px;font-weight:600;padding:4px 10px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.15s;">
+                  <span>${zh ? st.areaZh : st.areaEn}</span>
+                  <span style="font-size:10px;opacity:0.8;">${state.showStretchArea ? '▴' : '▾'}</span>
+                </button>
+                ${state.showStretchArea && st.areaTipZh ? `
+                  <div style="background:#FFFFFF;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:12.5px;line-height:1.65;color:#2C2A29;">
+                    <strong style="color:#3A5A4B;">${zh ? '部位小認識：' : 'Area Note: '}</strong>
+                    ${zh ? st.areaTipZh : st.areaTipEn}
+                  </div>
+                ` : ''}
               </div>
               <div style="font-size:13.5px;line-height:1.75;color:#2C2A29;margin-bottom:12px;">
                 ${zh ? st.howZh : st.howEn}
@@ -1436,9 +1672,10 @@
               ${zh ? '不用追求高強度或流汗到累垮，照自己的步調把活動放進日常就很好。' : 'No need to push to exhaustion—simply weave gentle movement into your week.'}
             </div>
 
-            <div class="card card-soft" style="padding:16px;">
-              <div style="font-size:15px;font-weight:700;color:#2C2A29;margin-bottom:6px;">
-                ${zh ? '① 有氧活動｜每週累積 150 分鐘' : '① Cardio｜~150 min / week'}
+            <div class="card" style="padding:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+                <div style="font-size:15px;font-weight:700;color:#2C2A29;">${zh ? '① 有氧活動｜每週累積 150 分鐘' : '① Cardio｜~150 min / week'}</div>
+                <span class="tag">${zh ? '基本要求' : 'Baseline'}</span>
               </div>
               <div style="font-size:13px;line-height:1.65;color:#2C2A29;">
                 ${zh ? '微喘但還能輕鬆講話的中等強度，例如快走、超慢跑、游泳或騎腳踏車。拆成每次 20–30 分鐘、每週 5 天就很剛好。' : 'Moderate pace where you can still talk—brisk walking, swimming, or cycling. About 30 min × 5 days works well.'}
@@ -1446,17 +1683,19 @@
             </div>
 
             <div class="card" style="padding:16px;">
-              <div style="font-size:15px;font-weight:700;color:#2C2A29;margin-bottom:6px;">
-                ${zh ? '② 肌力與核心｜每週 2 次' : '② Strength & Core｜2× / week'}
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+                <div style="font-size:15px;font-weight:700;color:#2C2A29;">${zh ? '② 肌力與核心｜每週 2 次' : '② Strength & Core｜2× / week'}</div>
+                <span class="tag tag-warm">${zh ? '額外加強' : 'Bonus'}</span>
               </div>
               <div style="font-size:13px;line-height:1.65;color:#2C2A29;">
-                ${zh ? '幫關節建立穩定的保護力，減少日常代償痠痛。像是靠牆深蹲、臀橋、彈力帶或輕重量訓練都可以。' : 'Builds joint support and eases everyday compensation—try squats, glute bridges, or light resistance bands.'}
+                ${zh ? '在基本有氧之外多照顧肌力，能幫關節建立「天然護具」、穩定脊椎與骨盆，減少久坐或久站時的代償痠痛。靠牆深蹲、臀橋、彈力帶或輕重量練習都很適合。' : 'Adding strength supports your joints like a natural brace and eases everyday compensation—try wall squats, glute bridges, or light resistance bands.'}
               </div>
             </div>
 
             <div class="card" style="padding:16px;">
-              <div style="font-size:15px;font-weight:700;color:#2C2A29;margin-bottom:6px;">
-                ${zh ? '③ 伸展與呼吸｜每天 5–10 分鐘' : '③ Stretch & Breath｜5–10 min daily'}
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;">
+                <div style="font-size:15px;font-weight:700;color:#2C2A29;">${zh ? '③ 伸展與呼吸｜每天 5–10 分鐘' : '③ Stretch & Breath｜5–10 min daily'}</div>
+                <span class="tag">${zh ? '日常修復' : 'Daily Reset'}</span>
               </div>
               <div style="font-size:13px;line-height:1.65;color:#2C2A29;">
                 ${zh ? '搭配「全身舒展」頁的秒針計時與 4-7-8 呼吸，幫一整天緊繃的筋膜與神經溫柔降速。' : 'Pair our Stretch Clock with 4-7-8 breathing to gently unwind tight fascia and nerves.'}
@@ -1682,10 +1921,47 @@
               <option ${state.bookingDraft.teacher === 'Zola（經絡 / 臉部 / 芳療）' ? 'selected' : ''}>${zh ? 'Zola（經絡 / 臉部 / 芳療）' : 'Zola (Meridian / Facial)'}</option>
               <option ${state.bookingDraft.teacher === '兩人四手（Zola + Miller 同時服務）' ? 'selected' : ''}>${zh ? '兩人四手（Zola + Miller 同時服務）' : 'Four-Hands (Zola + Miller)'}</option>
             </select>
-            <div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--warm-soft);font-size:12px;line-height:1.75;color:#4A3D31;">
-              <div><strong>Miller</strong>｜晚間 19:30 起（三、六、日）、週四全天可約</div>
-              <div><strong>Zola</strong>｜晚間 19:30 起（一、二、五、六、日）、週三四全天可約</div>
-              <div><strong>兩人四手</strong>｜週四全天、週六與週日晚間 19:30 起</div>
+            <div style="margin-top:10px;padding:12px 10px;border-radius:12px;background:var(--warm-soft);border:1px solid var(--border);">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:0 2px;">
+                <strong style="font-size:12px;color:var(--ink);">${zh ? '每週可預約時段表' : 'Weekly Availability'}</strong>
+                <div style="display:flex;align-items:center;gap:10px;font-size:10.5px;color:var(--muted);">
+                  <span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#B84A39;"></i>${zh ? '可約' : 'Open'}</span>
+                  <span style="display:inline-flex;align-items:center;gap:4px;"><i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#D5CFC7;"></i>${zh ? '休' : 'Off'}</span>
+                </div>
+              </div>
+              <table style="width:100%;border-collapse:collapse;font-size:11px;text-align:center;color:var(--ink);">
+                <thead>
+                  <tr style="color:var(--muted);font-weight:600;border-bottom:1px solid rgba(0,0,0,0.08);">
+                    <th style="text-align:left;padding:5px 2px;font-weight:600;">${zh ? '老師 / 時段' : 'Slot'}</th>
+                    <th style="padding:5px 0;">${zh ? '一' : 'M'}</th>
+                    <th style="padding:5px 0;">${zh ? '二' : 'T'}</th>
+                    <th style="padding:5px 0;">${zh ? '三' : 'W'}</th>
+                    <th style="padding:5px 0;">${zh ? '四' : 'T'}</th>
+                    <th style="padding:5px 0;">${zh ? '五' : 'F'}</th>
+                    <th style="padding:5px 0;">${zh ? '六' : 'S'}</th>
+                    <th style="padding:5px 0;">${zh ? '日' : 'S'}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${[
+                    { label: zh ? 'Miller｜白天' : 'Miller Day', days: [0,0,0,1,0,0,0] },
+                    { label: zh ? 'Miller｜19:30' : 'Miller Eve', days: [0,0,1,1,0,1,1] },
+                    { label: zh ? 'Zola｜白天' : 'Zola Day', days: [0,0,1,1,0,0,0] },
+                    { label: zh ? 'Zola｜19:30' : 'Zola Eve', days: [1,1,1,1,1,1,1] },
+                    { label: zh ? '四手｜白天' : '4-Hand Day', days: [0,0,0,1,0,0,0] },
+                    { label: zh ? '四手｜19:30' : '4-Hand Eve', days: [0,0,0,1,0,1,1] }
+                  ].map((row, idx) => `
+                    <tr style="border-bottom:${idx === 1 || idx === 3 ? '1px dashed rgba(0,0,0,0.12)' : (idx < 5 ? '1px solid rgba(0,0,0,0.04)' : 'none')};">
+                      <td style="text-align:left;padding:6px 2px;font-weight:${row.label.includes('白天') || row.label.includes('Day') ? '500' : '600'};white-space:nowrap;">${row.label}</td>
+                      ${row.days.map(open => `
+                        <td style="padding:6px 0;">
+                          <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${open ? '#B84A39' : '#D5CFC7'};"></span>
+                        </td>
+                      `).join('')}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
             </div>
           </div>
 
