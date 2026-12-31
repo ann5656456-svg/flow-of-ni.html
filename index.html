@@ -21,6 +21,7 @@
       --danger-soft: #F6E9E7;
       --border: #E5E0D8;
       --radius: 16px;
+      --font-scale: 1;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -59,20 +60,20 @@
       background: rgba(247, 245, 240, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       width: 100%;
     }
     .brand-mini {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
-    .brand-mini svg { width: 30px; height: 30px; flex-shrink: 0; }
+    .brand-mini svg { width: 28px; height: 28px; flex-shrink: 0; }
     .brand-title {
       line-height: 1.15;
       white-space: nowrap;
@@ -80,23 +81,23 @@
     .brand-title .zh {
       font-family: "Noto Serif TC", serif;
       font-weight: 700;
-      font-size: 16px;
-      letter-spacing: 1.5px;
+      font-size: 15px;
+      letter-spacing: 1px;
       white-space: nowrap;
     }
     .brand-title .en {
       font-family: "Cormorant Garamond", serif;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 600;
       color: var(--muted);
-      letter-spacing: 1.6px;
+      letter-spacing: 1.4px;
       white-space: nowrap;
     }
 
     .header-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
     }
     .pill-switch {
@@ -112,11 +113,12 @@
       color: var(--muted);
       font-size: 11px;
       font-weight: 600;
-      padding: 5px 9px;
+      padding: 4px 8px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.2s;
       white-space: nowrap;
+      font-family: inherit;
     }
     .pill-btn.active {
       background: var(--ink);
@@ -128,18 +130,20 @@
       color: var(--ink);
       font-size: 11px;
       font-weight: 600;
-      padding: 5px 8px;
+      padding: 4px 6px;
       border-radius: 8px;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
+      font-family: inherit;
     }
 
-    /* Main Content */
+    /* Main Content - applies adjustable font scale */
     .main {
       flex: 1;
       padding: 16px 16px 88px;
       overflow-y: auto;
+      zoom: var(--font-scale);
     }
 
     .card {
@@ -557,6 +561,7 @@
           <button class="pill-btn active" id="modeClientBtn" onclick="setMode('client')">顧客版</button>
           <button class="pill-btn" id="modeAcademyBtn" onclick="setMode('academy')">教育版</button>
         </div>
+        <button class="lang-btn" id="fontBtn" onclick="cycleFontSize()" title="調整字體大小">A</button>
         <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
       </div>
     </header>
@@ -567,10 +572,22 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    // 教育版核准的帳號與密碼（你可以隨時自行新增或修改）
+    const ACADEMY_ACCOUNTS = {
+      'niadmin': 'flow2026',
+      'student01': 'ni8888'
+    };
+
+    const FONT_SCALES = [1, 1.12, 1.24];
+    const FONT_LABELS = ['A', 'A+', 'A++'];
+
     const state = {
       mode: 'client',
       lang: 'zh',
       tab: 0,
+      fontIdx: Number(localStorage.getItem('flow_font_idx') || 0),
+      academyAuthed: localStorage.getItem('flow_academy_auth') === '1',
+      academyUser: localStorage.getItem('flow_academy_user') || '',
       selectedEl: 'wood',
       selectedHour: (() => {
         const hr = new Date().getHours();
@@ -589,6 +606,83 @@
       selectedServices: [],
       bookings: []
     };
+
+    function applyFontScale() {
+      const scale = FONT_SCALES[state.fontIdx] || 1;
+      document.documentElement.style.setProperty('--font-scale', scale);
+      const btn = document.getElementById('fontBtn');
+      if (btn) btn.textContent = FONT_LABELS[state.fontIdx] || 'A';
+    }
+
+    function cycleFontSize() {
+      state.fontIdx = (state.fontIdx + 1) % FONT_SCALES.length;
+      localStorage.setItem('flow_font_idx', state.fontIdx);
+      applyFontScale();
+      const names = state.lang === 'zh' ? ['標準', '大', '特大'] : ['Normal', 'Large', 'Extra Large'];
+      showToast((state.lang === 'zh' ? '字體大小：' : 'Font size: ') + names[state.fontIdx]);
+    }
+
+    function loginAcademy(e) {
+      e.preventDefault();
+      const user = document.getElementById('acUser').value.trim();
+      const pass = document.getElementById('acPass').value.trim();
+      if (ACADEMY_ACCOUNTS[user] && ACADEMY_ACCOUNTS[user] === pass) {
+        state.academyAuthed = true;
+        state.academyUser = user;
+        localStorage.setItem('flow_academy_auth', '1');
+        localStorage.setItem('flow_academy_user', user);
+        showToast(state.lang === 'zh' ? '驗證成功，歡迎進入教育版' : 'Welcome to Academy');
+        render();
+      } else {
+        showToast(state.lang === 'zh' ? '帳號或密碼不正確，請重新確認' : 'Invalid credentials');
+      }
+    }
+
+    function logoutAcademy() {
+      state.academyAuthed = false;
+      state.academyUser = '';
+      localStorage.removeItem('flow_academy_auth');
+      localStorage.removeItem('flow_academy_user');
+      showToast(state.lang === 'zh' ? '已登出教育版' : 'Logged out');
+      render();
+    }
+
+    async function applyAcademyAccess(e) {
+      e.preventDefault();
+      const name = document.getElementById('apName').value.trim();
+      const contact = document.getElementById('apContact').value.trim();
+      const note = document.getElementById('apNote').value.trim();
+      if (!name || !contact) return;
+
+      const btn = e.target.querySelector('button[type="submit"]');
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = state.lang === 'zh' ? '送出申請中…' : 'Sending...';
+
+      try {
+        const res = await fetch('https://formspree.io/f/xgayqyqa', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            表單類型: '教育版帳號開通申請',
+            申請人姓名: name,
+            聯繫方式: contact,
+            備註說明: note || '無'
+          })
+        });
+        if (res.ok) {
+          showToast(state.lang === 'zh' ? '已送出開通申請，核准後將聯繫您' : 'Request sent!');
+          e.target.reset();
+        } else {
+          showToast(state.lang === 'zh' ? '送出失敗，請稍後再試' : 'Failed, please retry.');
+        }
+      } catch (err) {
+        showToast(state.lang === 'zh' ? '網路異常，請稍後再試' : 'Network error.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    }
 
     const SERVICES = [
       { id: 'deep120', name: '全身深層肌肉調理', nameEn: 'Deep Tissue Bodywork', mins: 120, desc: '' },
@@ -896,6 +990,11 @@
       document.getElementById('mainView').scrollTop = 0;
     }
 
+    function selectMeridianHour(h) {
+      state.selectedHour = h;
+      render(true); // true = 保留橫向捲軸位置
+    }
+
     function copyText(txt) {
       if (navigator.clipboard) {
         navigator.clipboard.writeText(txt).then(() => showToast(state.lang === 'zh' ? '已複製溫柔話術' : 'Script copied'));
@@ -1008,6 +1107,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: JSON.stringify({
+            表單類型: '顧客線上預約',
             姓名: name,
             聯繫方式: contact,
             預約老師或模式: teacher,
@@ -1048,6 +1148,11 @@
 
     function renderBottomNav() {
       const nav = document.getElementById('bottomNav');
+      if (state.mode === 'academy' && !state.academyAuthed) {
+        nav.style.display = 'none';
+        return;
+      }
+      nav.style.display = 'grid';
       const items = state.mode === 'client'
         ? [
             { ico: '🌿', zh: '首頁', en: 'Home' },
@@ -1069,6 +1174,50 @@
           <span>${state.lang === 'zh' ? it.zh : it.en}</span>
         </button>
       `).join('');
+    }
+
+    function renderAcademyGate() {
+      const zh = state.lang === 'zh';
+      return `
+        <div class="card hero-card">
+          <span class="tag tag-warm">${zh ? '內部限定' : 'Restricted'}</span>
+          <h1 style="margin-top:8px;">${zh ? '教育版開通驗證' : 'Academy Access'}</h1>
+          <p class="sub">${zh ? '此區為內部療癒師培訓教材，需向主理人申請帳號密碼後方可進入。' : 'Internal training materials. Please sign in or request access.'}</p>
+        </div>
+
+        <form class="card" onsubmit="loginAcademy(event)">
+          <h2 class="section-title">${zh ? '已開通者登入' : 'Sign In'}</h2>
+          <div class="field">
+            <label>${zh ? '帳號' : 'Account'}</label>
+            <input id="acUser" required placeholder="${zh ? '請輸入帳號' : 'Username'}" />
+          </div>
+          <div class="field">
+            <label>${zh ? '密碼' : 'Password'}</label>
+            <input id="acPass" type="password" required placeholder="${zh ? '請輸入密碼' : 'Password'}" />
+          </div>
+          <button class="btn btn-ink" type="submit">${zh ? '登入教育版' : 'Enter Academy'}</button>
+        </form>
+
+        <form class="card card-soft" onsubmit="applyAcademyAccess(event)">
+          <h2 class="section-title">${zh ? '申請開通帳號密碼' : 'Request Access'}</h2>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5;">
+            ${zh ? '填寫以下資料送出後，主理人審核完畢將會主動聯繫並提供專屬帳密。' : 'Submit your details and we will send you login credentials once approved.'}
+          </div>
+          <div class="field">
+            <label>${zh ? '姓名 *' : 'Name *'}</label>
+            <input id="apName" required placeholder="${zh ? '請輸入您的姓名' : 'Your name'}" />
+          </div>
+          <div class="field">
+            <label>${zh ? 'Email 或聯繫電話 / LINE *' : 'Email / Phone / LINE *'}</label>
+            <input id="apContact" required placeholder="${zh ? '方便聯繫您的方式' : 'Contact info'}" />
+          </div>
+          <div class="field">
+            <label>${zh ? '申請說明（選填）' : 'Note (Optional)'}</label>
+            <input id="apNote" placeholder="${zh ? '例如：報名哪一期課程、學員/老師' : 'e.g. course cohort'}" />
+          </div>
+          <button class="btn btn-primary" type="submit">${zh ? '送出開通申請' : 'Submit Request'}</button>
+        </form>
+      `;
     }
 
     function renderClient() {
@@ -1217,9 +1366,9 @@
         const cur = MERIDIAN_HOURS.find(x => x.h === state.selectedHour) || MERIDIAN_HOURS[0];
         return `
           <h2 class="section-title">${zh ? '子午流注・十二時辰保養' : '12-Hour Meridian Clock'} <span class="tag">${zh ? '左右滑動點擊' : 'Swipe & Tap'}</span></h2>
-          <div class="chip-row">
+          <div class="chip-row" id="meridianChipRow">
             ${MERIDIAN_HOURS.map(m => `
-              <button class="chip ${m.h === state.selectedHour ? 'active' : ''}" onclick="state.selectedHour=${m.h};render();" style="display:flex;flex-direction:column;align-items:center;padding:8px 14px;line-height:1.3;">
+              <button class="chip ${m.h === state.selectedHour ? 'active' : ''}" onclick="selectMeridianHour(${m.h})" style="display:flex;flex-direction:column;align-items:center;padding:8px 14px;line-height:1.3;">
                 <span style="font-size:13px;font-weight:700;">${zh ? m.zhi : m.nameEn}</span>
                 <span style="font-size:10px;opacity:0.85;">${m.span}</span>
               </button>
@@ -1363,14 +1512,19 @@
 
     function renderAcademy() {
       const zh = state.lang === 'zh';
+      if (!state.academyAuthed) return renderAcademyGate();
+
       const doneCount = state.checklist.filter(Boolean).length;
       const pct = Math.round((doneCount / CHECKLIST_ITEMS.length) * 100);
 
       if (state.tab === 0) {
         return `
           <div class="card hero-card">
-            <span class="tag">${zh ? '內部教育版 Academy' : 'Internal Academy'}</span>
-            <h1 style="margin-top:8px;">${zh ? '療癒師進階實戰工作台' : 'Therapist Training Desk'}</h1>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span class="tag">${zh ? '內部教育版 Academy' : 'Internal Academy'}</span>
+              <button class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:11px;" onclick="logoutAcademy()">${zh ? '登出' : 'Logout'}</button>
+            </div>
+            <h1 style="margin-top:6px;">${zh ? '療癒師進階實戰工作台' : 'Therapist Training Desk'}</h1>
             <p class="sub">${zh ? '先照顧好自己的呼吸與身體，才能把真正的安定透過雙手傳遞。' : 'Take care of your own breath and body first.'}</p>
           </div>
 
@@ -1521,11 +1675,27 @@
       `;
     }
 
-    function render() {
+    function render(preserveChipScroll = false) {
+      const oldRow = document.getElementById('meridianChipRow');
+      const savedScrollLeft = oldRow ? oldRow.scrollLeft : 0;
+
       renderBottomNav();
       document.getElementById('mainView').innerHTML = state.mode === 'client' ? renderClient() : renderAcademy();
+
+      const newRow = document.getElementById('meridianChipRow');
+      if (newRow) {
+        if (preserveChipScroll) {
+          newRow.scrollLeft = savedScrollLeft;
+        } else {
+          const activeChip = newRow.querySelector('.chip.active');
+          if (activeChip) {
+            activeChip.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' });
+          }
+        }
+      }
     }
 
+    applyFontScale();
     render();
   </script>
 </body>
