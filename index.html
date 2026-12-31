@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>媃·靜身體療癒所 | FLOW OF NI</title>
   <style>
     :root {
@@ -21,11 +21,16 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
       background: #E9E4DC;
       font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
       color: var(--ink);
+    }
+    body {
       display: flex;
       justify-content: center;
       min-height: 100vh;
@@ -40,6 +45,7 @@
       flex-direction: column;
       box-shadow: 0 12px 40px rgba(44, 42, 41, 0.14);
       position: relative;
+      overflow-x: hidden;
     }
 
     /* Header */
@@ -47,37 +53,42 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(247, 245, 240, 0.94);
+      background: rgba(247, 245, 240, 0.96);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+      width: 100%;
     }
     .brand-mini {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
-    .brand-mini svg { width: 30px; height: 30px; }
+    .brand-mini svg { width: 28px; height: 28px; flex-shrink: 0; }
     .brand-title {
-      line-height: 1.1;
+      line-height: 1.15;
+      white-space: nowrap;
     }
-    .brand-title .zh { font-weight: 700; font-size: 15px; letter-spacing: 1px; }
-    .brand-title .en { font-size: 9px; color: var(--muted); letter-spacing: 1.5px; }
+    .brand-title .zh { font-weight: 700; font-size: 14px; letter-spacing: 0.5px; white-space: nowrap; }
+    .brand-title .en { font-size: 8px; color: var(--muted); letter-spacing: 1px; white-space: nowrap; }
 
     .header-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
     }
     .pill-switch {
       display: flex;
       background: #E8E3DA;
       padding: 2px;
       border-radius: 999px;
+      flex-shrink: 0;
     }
     .pill-btn {
       border: none;
@@ -85,10 +96,11 @@
       color: var(--muted);
       font-size: 11px;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 5px 8px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.2s;
+      white-space: nowrap;
     }
     .pill-btn.active {
       background: var(--ink);
@@ -100,9 +112,11 @@
       color: var(--ink);
       font-size: 11px;
       font-weight: 600;
-      padding: 5px 8px;
+      padding: 5px 7px;
       border-radius: 8px;
       cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     /* Main Content */
@@ -171,6 +185,7 @@
       background: var(--accent-soft);
       color: var(--accent);
       font-weight: 600;
+      white-space: nowrap;
     }
     .tag-warm { background: var(--warm-soft); color: #7C6248; }
     .tag-danger { background: var(--danger-soft); color: var(--danger); }
@@ -220,6 +235,7 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
     .chip.active {
       background: var(--accent);
@@ -425,6 +441,7 @@
       gap: 3px;
       padding: 4px 2px;
       cursor: pointer;
+      white-space: nowrap;
     }
     .nav-btn .ico { font-size: 17px; }
     .nav-btn.active { color: var(--ink); }
@@ -471,6 +488,7 @@
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s;
+      white-space: nowrap;
     }
     .toast.show { opacity: 1; }
 
@@ -522,8 +540,8 @@
 
   <script>
     const state = {
-      mode: 'client', // 'client' | 'academy'
-      lang: 'zh',     // 'zh' | 'en'
+      mode: 'client',
+      lang: 'zh',
       tab: 0,
       selectedEl: 'wood',
       selectedHour: 21,
@@ -838,7 +856,7 @@
             `).join('')}
           </div>
           <div class="card card-warm">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
               <strong>${zh ? el.zh : el.en}｜${zh ? el.organ : el.organEn}</strong>
               <span class="tag">${el.nutrients}</span>
             </div>
@@ -1116,4 +1134,3 @@
   </script>
 </body>
 </html>
-```[span_0](start_span)[span_0](end_span)
