@@ -2,8 +2,11 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>媃·靜身體療癒所 | FLOW OF NI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #F7F5F0;
@@ -23,17 +26,14 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
       margin: 0;
-      padding: 0;
-      width: 100%;
-      overflow-x: hidden;
       background: #E9E4DC;
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
       color: var(--ink);
-    }
-    body {
       display: flex;
       justify-content: center;
       min-height: 100vh;
+      width: 100%;
+      overflow-x: hidden;
     }
 
     .app-shell {
@@ -45,7 +45,6 @@
       flex-direction: column;
       box-shadow: 0 12px 40px rgba(44, 42, 41, 0.14);
       position: relative;
-      overflow-x: hidden;
     }
 
     /* Header */
@@ -53,34 +52,45 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(247, 245, 240, 0.96);
+      background: rgba(247, 245, 240, 0.94);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 10px 12px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      width: 100%;
+      gap: 8px;
     }
     .brand-mini {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-shrink: 0;
     }
-    .brand-mini svg { width: 28px; height: 28px; flex-shrink: 0; }
+    .brand-mini svg { width: 30px; height: 30px; flex-shrink: 0; }
     .brand-title {
       line-height: 1.15;
       white-space: nowrap;
     }
-    .brand-title .zh { font-weight: 700; font-size: 14px; letter-spacing: 0.5px; white-space: nowrap; }
-    .brand-title .en { font-size: 8px; color: var(--muted); letter-spacing: 1px; white-space: nowrap; }
+    .brand-title .zh {
+      font-family: "Noto Serif TC", serif;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 1.5px;
+    }
+    .brand-title .en {
+      font-family: "Cormorant Garamond", serif;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 1.6px;
+      white-space: nowrap;
+    }
 
     .header-controls {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       flex-shrink: 0;
     }
     .pill-switch {
@@ -96,7 +106,7 @@
       color: var(--muted);
       font-size: 11px;
       font-weight: 600;
-      padding: 5px 8px;
+      padding: 5px 9px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.2s;
@@ -112,11 +122,10 @@
       color: var(--ink);
       font-size: 11px;
       font-weight: 600;
-      padding: 5px 7px;
+      padding: 5px 8px;
       border-radius: 8px;
       cursor: pointer;
       white-space: nowrap;
-      flex-shrink: 0;
     }
 
     /* Main Content */
@@ -157,28 +166,32 @@
       margin: 0 auto 8px;
     }
     .hero-card h1 {
+      font-family: "Noto Serif TC", serif;
       margin: 0;
-      font-size: 20px;
-      letter-spacing: 2px;
+      font-size: 21px;
+      letter-spacing: 2.5px;
       font-weight: 700;
     }
     .hero-card .sub {
-      margin: 6px 0 0;
+      margin: 8px 0 0;
       font-size: 13px;
       color: var(--muted);
-      line-height: 1.5;
+      line-height: 1.6;
     }
 
     h2.section-title {
-      font-size: 15px;
+      font-family: "Noto Serif TC", serif;
+      font-size: 16px;
       margin: 4px 0 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      letter-spacing: 0.5px;
     }
     .tag {
       display: inline-block;
+      font-family: "Noto Sans TC", sans-serif;
       font-size: 11px;
       padding: 3px 8px;
       border-radius: 999px;
@@ -330,11 +343,12 @@
     .breath-circle.expand { transform: scale(1.18); }
     .breath-circle.contract { transform: scale(0.88); }
     .breath-phase { font-size: 15px; }
-    .breath-sec { font-size: 28px; margin-top: 2px; }
+    .breath-sec { font-size: 28px; margin-top: 2px; font-family: "Cormorant Garamond", serif; }
 
     /* Timer */
     .timer-display {
-      font-size: 32px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: 38px;
       font-weight: 700;
       text-align: center;
       letter-spacing: 2px;
@@ -457,6 +471,7 @@
       background: var(--surface);
       font-size: 14px;
       color: var(--ink);
+      font-family: inherit;
     }
 
     .grid-2 {
@@ -471,7 +486,7 @@
       padding: 12px;
       text-align: center;
     }
-    .stat-num { font-size: 20px; font-weight: 700; color: var(--accent); }
+    .stat-num { font-family: "Cormorant Garamond", serif; font-size: 24px; font-weight: 700; color: var(--accent); }
     .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .toast {
@@ -540,8 +555,8 @@
 
   <script>
     const state = {
-      mode: 'client',
-      lang: 'zh',
+      mode: 'client', // 'client' | 'academy'
+      lang: 'zh',     // 'zh' | 'en'
       tab: 0,
       selectedEl: 'wood',
       selectedHour: 21,
@@ -569,7 +584,7 @@
     const NUTRIENTS = [
       { title: '1. 水分 (Water)', role: '筋膜滑動與代謝介質。缺水的筋膜容易乾澀沾黏，按完的代謝廢物也排不掉。', signal: '肌肉乾硬緊繃、易疲勞、按摩後容易頭暈或異常痠痛。', advice: '療癒前後慢慢喝溫開水，避免冰飲（冰水易使微循環收縮）。' },
       { title: '2. 蛋白質 (Protein)', role: '組織修復的磚塊。肌肉纖維、韌帶、膠原蛋白修復的核心原料。', signal: '恢復慢、容易虛累、肌肉缺乏彈性與支撐力。', advice: '每餐保留一份優質原型蛋白（蛋、魚、豆類、原型肉類）。' },
-      { title: '3. 碳水化合物 (Carbs)', role: '能量的即時燃料。提供大腦與神經穩定運作的能量，避免過度消耗肌肉。', signal: '午後斷電、手腳冰冷、情緒煩躁、一餓就無力。', advice: '優先選擇溫熱原型澱粉（地瓜、糙米、燕麥、南瓜），取代精緻糖與冷飲。' },
+      { title: '3. 碳水化合物 (Carbs)', role: '能量的即時燃料。提供大腦與神經系統穩定運作的能量，避免過度消耗肌肉。', signal: '午後斷電、手腳冰冷、情緒煩躁、一餓就無力。', advice: '優先選擇溫熱原型澱粉（地瓜、糙米、燕麥、南瓜），取代精緻糖與冷飲。' },
       { title: '4. 脂質／好油脂 (Fats)', role: '抗發炎與神經包覆。Omega-3 有助調節身體的慢性發炎反應。', signal: '身體常有莫名僵硬感、皮膚乾燥、關節活動乾澀。', advice: '適度攝取深海魚、堅果、亞麻仁油或冷壓橄欖油，減少炸物。' },
       { title: '5. 維生素 (Vitamins)', role: '修復的催化劑。B 群參與神經與壓力調節；維生素 C 協助膠原合成。', signal: '淺眠多夢、壓力大易緊繃、嘴破、氣色暗沉。', advice: '配合季節多吃深綠色與各色蔬菜（呼應五行五色飲食）。' },
       { title: '6. 礦物質 (Minerals)', role: '肌肉收縮與放鬆開關。鎂負責放鬆與穩定神經；鈣負責收縮；鉀調節水分。', signal: '半夜易抽筋、眼皮跳、肩頸緊繃難放開、下肢易水腫。', advice: '可從深綠色蔬菜、堅果、海帶、香蕉中補充；保健品建議諮詢醫師或藥師。' }
@@ -879,7 +894,7 @@
             `).join('')}
           </div>
           <div class="card card-warm">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
               <strong>${zh ? el.zh : el.en}｜${zh ? el.organ : el.organEn}</strong>
               <span class="tag">${el.nutrients}</span>
             </div>
