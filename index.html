@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #F7F5F0;
@@ -138,7 +139,7 @@
       font-family: inherit;
     }
 
-    /* Main Content - applies adjustable font scale */
+    /* Main Content */
     .main {
       flex: 1;
       padding: 16px 16px 88px;
@@ -572,11 +573,10 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // 教育版核准的帳號與密碼（你可以隨時自行新增或修改）
-    const ACADEMY_ACCOUNTS = {
-      'niadmin': 'flow2026',
-      'student01': 'ni8888'
-    };
+    // Supabase 設定（已完成串接）
+    const SUPABASE_URL = 'https://blaihicaglkvwsrxevyi.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_VFpKlrgOHEL7Kve6h0mJiA_qW64FaqY';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     const FONT_SCALES = [1, 1.12, 1.24];
     const FONT_LABELS = ['A', 'A+', 'A++'];
@@ -585,9 +585,11 @@
       mode: 'client',
       lang: 'zh',
       tab: 0,
+      meridianTab: 0, // 0: 時辰保養, 1: 四大穴位, 2: 拍八虛
       fontIdx: Number(localStorage.getItem('flow_font_idx') || 0),
-      academyAuthed: localStorage.getItem('flow_academy_auth') === '1',
-      academyUser: localStorage.getItem('flow_academy_user') || '',
+      academyAuthed: false,
+      academyUserId: '',
+      academyUser: '',
       selectedEl: 'wood',
       selectedHour: (() => {
         const hr = new Date().getHours();
@@ -622,27 +624,76 @@
       showToast((state.lang === 'zh' ? '字體大小：' : 'Font size: ') + names[state.fontIdx]);
     }
 
-    function loginAcademy(e) {
-      e.preventDefault();
-      const user = document.getElementById('acUser').value.trim();
-      const pass = document.getElementById('acPass').value.trim();
-      if (ACADEMY_ACCOUNTS[user] && ACADEMY_ACCOUNTS[user] === pass) {
-        state.academyAuthed = true;
-        state.academyUser = user;
-        localStorage.setItem('flow_academy_auth', '1');
-        localStorage.setItem('flow_academy_user', user);
-        showToast(state.lang === 'zh' ? '驗證成功，歡迎進入教育版' : 'Welcome to Academy');
-        render();
-      } else {
-        showToast(state.lang === 'zh' ? '帳號或密碼不正確，請重新確認' : 'Invalid credentials');
+    async function loadAcademyProgress(user) {
+      try {
+        const { data } = await sb
+          .from('academy_progress')
+          .select('*')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+        if (data) {
+          if (Array.isArray(data.checklist)) state.checklist = data.checklist;
+          if (data.quiz_answers) state.quizAnswers = data.quiz_answers;
+        }
+      } catch (err) {
+        console.warn('Load progress error:', err);
+      }
+      render();
+    }
+
+    async function saveAcademyProgress() {
+      if (!state.academyAuthed || !state.academyUserId) return;
+      const doneCount = state.checklist.filter(Boolean).length;
+      const pct = Math.round((doneCount / CHECKLIST_ITEMS.length) * 100);
+      const score = QUIZ.reduce((sum, q, i) => sum + (state.quizAnswers[i] === q.ans ? 1 : 0), 0);
+
+      try {
+        await sb.from('academy_progress').upsert({
+          user_id: state.academyUserId,
+          email: state.academyUser,
+          checklist: state.checklist,
+          checklist_pct: pct,
+          quiz_answers: state.quizAnswers,
+          quiz_score: score,
+          updated_at: new Date().toISOString()
+        });
+      } catch (err) {
+        console.warn('Save progress error:', err);
       }
     }
 
-    function logoutAcademy() {
+    async function loginAcademy(e) {
+      e.preventDefault();
+      const email = document.getElementById('acUser').value.trim();
+      const password = document.getElementById('acPass').value.trim();
+      const btn = e.target.querySelector('button[type="submit"]');
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = state.lang === 'zh' ? '驗證中…' : 'Signing in...';
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      btn.disabled = false;
+      btn.textContent = oldText;
+
+      if (error || !data.user) {
+        showToast(state.lang === 'zh' ? 'Email 或密碼不正確' : 'Invalid credentials');
+        return;
+      }
+      state.academyAuthed = true;
+      state.academyUserId = data.user.id;
+      state.academyUser = data.user.email;
+      await loadAcademyProgress(data.user);
+      showToast(state.lang === 'zh' ? '已登入並同步學習歷程' : 'Signed in & synced');
+    }
+
+    async function logoutAcademy() {
+      await sb.auth.signOut();
       state.academyAuthed = false;
+      state.academyUserId = '';
       state.academyUser = '';
-      localStorage.removeItem('flow_academy_auth');
-      localStorage.removeItem('flow_academy_user');
+      state.checklist = [false, false, false, false, false, false, false, false, false];
+      state.quizAnswers = {};
       showToast(state.lang === 'zh' ? '已登出教育版' : 'Logged out');
       render();
     }
@@ -992,7 +1043,7 @@
 
     function selectMeridianHour(h) {
       state.selectedHour = h;
-      render(true); // true = 保留橫向捲軸位置
+      render(true);
     }
 
     function copyText(txt) {
@@ -1182,14 +1233,14 @@
         <div class="card hero-card">
           <span class="tag tag-warm">${zh ? '內部限定' : 'Restricted'}</span>
           <h1 style="margin-top:8px;">${zh ? '教育版開通驗證' : 'Academy Access'}</h1>
-          <p class="sub">${zh ? '此區為內部療癒師培訓教材，需向主理人申請帳號密碼後方可進入。' : 'Internal training materials. Please sign in or request access.'}</p>
+          <p class="sub">${zh ? '此區為內部療癒師培訓教材，需向主理人申請帳號密碼後方可進入並同步學習歷程。' : 'Internal training materials. Sign in to sync your learning progress.'}</p>
         </div>
 
         <form class="card" onsubmit="loginAcademy(event)">
           <h2 class="section-title">${zh ? '已開通者登入' : 'Sign In'}</h2>
           <div class="field">
-            <label>${zh ? '帳號' : 'Account'}</label>
-            <input id="acUser" required placeholder="${zh ? '請輸入帳號' : 'Username'}" />
+            <label>${zh ? 'Email 帳號' : 'Email'}</label>
+            <input id="acUser" type="email" required placeholder="${zh ? '請輸入開通的 Email' : 'your@email.com'}" />
           </div>
           <div class="field">
             <label>${zh ? '密碼' : 'Password'}</label>
@@ -1364,42 +1415,63 @@
 
       if (state.tab === 3) {
         const cur = MERIDIAN_HOURS.find(x => x.h === state.selectedHour) || MERIDIAN_HOURS[0];
+        const mTabs = zh ? ['時辰保養', '四大穴位', '拍八虛'] : ['Clock', 'Acupoints', '8 Hollows'];
+        const acupoints = [
+          { name: '風池穴', loc: '後腦勺下方兩側凹陷', use: '低頭族、眼疲勞、淺眠' },
+          { name: '合谷穴', loc: '虎口處', use: '日常減壓萬用穴', warn: '孕婦避免強按' },
+          { name: '足三里', loc: '膝蓋外側往下四指寬', use: '保養氣血與下肢疲勞' },
+          { name: '湧泉穴', loc: '腳底前三分之一凹陷', use: '睡前溫熱泡腳與按壓安定入睡' }
+        ];
+
         return `
-          <h2 class="section-title">${zh ? '子午流注・十二時辰保養' : '12-Hour Meridian Clock'} <span class="tag">${zh ? '左右滑動點擊' : 'Swipe & Tap'}</span></h2>
-          <div class="chip-row" id="meridianChipRow">
-            ${MERIDIAN_HOURS.map(m => `
-              <button class="chip ${m.h === state.selectedHour ? 'active' : ''}" onclick="selectMeridianHour(${m.h})" style="display:flex;flex-direction:column;align-items:center;padding:8px 14px;line-height:1.3;">
-                <span style="font-size:13px;font-weight:700;">${zh ? m.zhi : m.nameEn}</span>
-                <span style="font-size:10px;opacity:0.85;">${m.span}</span>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#E8E3DA;padding:3px;border-radius:12px;margin-bottom:16px;">
+            ${mTabs.map((label, i) => `
+              <button onclick="state.meridianTab=${i};render();" style="border:none;border-radius:9px;padding:8px 4px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;transition:all 0.2s;background:${state.meridianTab === i ? '#FFFFFF' : 'transparent'};color:${state.meridianTab === i ? 'var(--ink)' : 'var(--muted)'};box-shadow:${state.meridianTab === i ? '0 2px 6px rgba(44,42,41,0.08)' : 'none'};">
+                ${label}
               </button>
             `).join('')}
           </div>
-          <div class="card card-soft">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
-              <div style="font-size:16px;font-weight:700;">${cur.zhi}｜${cur.name}</div>
-              <span class="tag tag-warm">${cur.habit}</span>
-            </div>
-            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">${cur.span}</div>
-            <div style="font-size:13px;line-height:1.65;">${zh ? cur.tip : cur.tipEn}</div>
-          </div>
 
-          <h2 class="section-title" style="margin-top:16px;">${zh ? '居家四大保健穴位（微酸脹即可）' : '4 Essential Acupoints'}</h2>
-          <div class="card">
-            <div style="font-size:13px;line-height:1.8;">
-              <div><strong>風池穴</strong>｜後腦勺下方兩側凹陷：低頭族、眼疲勞、淺眠。</div>
-              <div><strong>合谷穴</strong>｜虎口處：日常減壓萬用穴（<span style="color:var(--danger);">孕婦避免強按</span>）。</div>
-              <div><strong>足三里</strong>｜膝蓋外側往下四指寬：保養氣血與下肢疲勞。</div>
-              <div><strong>湧泉穴</strong>｜腳底前三分之一凹陷：睡前溫熱泡腳與按壓安定入睡。</div>
+          ${state.meridianTab === 0 ? `
+            <h2 class="section-title">${zh ? '子午流注・十二時辰' : '12-Hour Meridian Clock'}</h2>
+            <div class="chip-row" id="meridianChipRow" style="margin-bottom:14px;">
+              ${MERIDIAN_HOURS.map(m => `
+                <button class="chip ${m.h === state.selectedHour ? 'active' : ''}" onclick="selectMeridianHour(${m.h})" style="display:flex;flex-direction:column;align-items:center;padding:8px 14px;line-height:1.3;">
+                  <span style="font-size:13px;font-weight:700;">${zh ? m.zhi : m.nameEn}</span>
+                  <span style="font-size:10px;opacity:0.85;">${m.span}</span>
+                </button>
+              `).join('')}
             </div>
-          </div>
+            <div class="card card-soft" style="padding:20px 18px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                <div style="font-size:17px;font-weight:700;font-family:'Noto Serif TC',serif;">${cur.zhi}｜${cur.name}</div>
+                <span class="tag tag-warm">${cur.habit}</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">${cur.span}</div>
+              <div style="font-size:14px;line-height:1.75;color:#3E3A37;">${zh ? cur.tip : cur.tipEn}</div>
+            </div>
+          ` : ''}
 
-          <h2 class="section-title" style="margin-top:16px;">
-            ${zh ? '拍八虛・居家循環保養' : 'Patting the Eight Hollows'}
-            <span class="tag tag-warm">${zh ? '空心掌輕拍' : 'Gentle Pat'}</span>
-          </h2>
-          <div class="card">
-            <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px;">
-              ${zh ? '「八虛」指的是人體四組大關節凹陷處（兩肘、兩腋、兩髀、兩膕）。平時用<b>空心掌</b>輕輕拍打到微溫微熱即可，<b>不追求用力拍出瘀青</b>，拍完記得慢慢喝一口溫開水。' : 'The Eight Hollows are four pairs of joint creases. Use a gentle cupped palm until mildly warm—avoid bruising—and sip warm water afterward.'}
+          ${state.meridianTab === 1 ? `
+            <h2 class="section-title">${zh ? '居家四大保健穴位' : '4 Essential Acupoints'} <span class="tag">${zh ? '微酸脹即可' : 'Gentle Press'}</span></h2>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${acupoints.map(a => `
+                <div class="card" style="margin:0;padding:14px 16px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <strong style="font-size:15px;font-family:'Noto Serif TC',serif;">${a.name}</strong>
+                    ${a.warn ? `<span class="tag tag-danger">${a.warn}</span>` : ''}
+                  </div>
+                  <div style="font-size:12px;color:var(--muted);margin-top:4px;">${a.loc}</div>
+                  <div style="font-size:13px;margin-top:6px;line-height:1.5;">${a.use}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${state.meridianTab === 2 ? `
+            <h2 class="section-title">${zh ? '拍八虛・循環保養' : 'Patting the Eight Hollows'} <span class="tag tag-warm">${zh ? '空心掌輕拍' : 'Gentle Pat'}</span></h2>
+            <div style="font-size:13px;color:var(--muted);line-height:1.65;margin-bottom:12px;">
+              ${zh ? '人體四組大關節凹陷處（兩肘、兩腋、兩髀、兩膕），用<b>空心掌</b>輕拍至微溫即可，不追求瘀青，拍完慢慢喝一口溫開水。' : 'Four pairs of joint creases. Use a gentle cupped palm until mildly warm, then sip warm water.'}
             </div>
             ${EIGHT_EMPTY.map(item => `
               <div class="acc-item" style="margin-bottom:8px;">
@@ -1413,10 +1485,10 @@
                 </div>
               </div>
             `).join('')}
-            <div style="font-size:11px;color:#7C584D;margin-top:8px;line-height:1.5;">
-              ${zh ? '※ 溫柔提醒：飯後 1 小時內、皮膚有傷口、發炎紅腫、凝血異常或懷孕期間，請避開拍打。' : '※ Avoid within 1 hour after meals, over broken/inflamed skin, bleeding disorders, or during pregnancy.'}
+            <div style="font-size:11px;color:#7C584D;margin-top:10px;line-height:1.55;">
+              ${zh ? '※ 飯後 1 小時內、皮膚有傷口、發炎紅腫、凝血異常或懷孕期間，請避開拍打。' : '※ Avoid within 1 hour after meals, over broken/inflamed skin, bleeding disorders, or during pregnancy.'}
             </div>
-          </div>
+          ` : ''}
         `;
       }
 
@@ -1521,11 +1593,11 @@
         return `
           <div class="card hero-card">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-              <span class="tag">${zh ? '內部教育版 Academy' : 'Internal Academy'}</span>
+              <span class="tag">${zh ? '已同步雲端' : 'Synced'}</span>
               <button class="btn btn-outline btn-sm" style="padding:4px 10px;font-size:11px;" onclick="logoutAcademy()">${zh ? '登出' : 'Logout'}</button>
             </div>
             <h1 style="margin-top:6px;">${zh ? '療癒師進階實戰工作台' : 'Therapist Training Desk'}</h1>
-            <p class="sub">${zh ? '先照顧好自己的呼吸與身體，才能把真正的安定透過雙手傳遞。' : 'Take care of your own breath and body first.'}</p>
+            <p class="sub">${state.academyUser}</p>
           </div>
 
           <div class="card">
@@ -1646,7 +1718,7 @@
                     if (oi === q.ans) cls = 'correct';
                     else if (oi === chosen) cls = 'wrong';
                   }
-                  return `<button class="quiz-opt ${cls}" onclick="state.quizAnswers[${qi}]=${oi};render();">${opt}</button>`;
+                  return `<button class="quiz-opt ${cls}" onclick="state.quizAnswers[${qi}]=${oi};saveAcademyProgress();render();">${opt}</button>`;
                 }).join('')}
                 ${chosen !== undefined ? `<div class="quiz-explain"><strong>解析：</strong>${q.exp}</div>` : ''}
               </div>
@@ -1666,7 +1738,7 @@
           <div style="margin-top:8px;">
             ${CHECKLIST_ITEMS.map((item, i) => `
               <label class="check-row ${state.checklist[i] ? 'done' : ''}">
-                <input type="checkbox" ${state.checklist[i] ? 'checked' : ''} onchange="state.checklist[${i}]=this.checked;render();" />
+                <input type="checkbox" ${state.checklist[i] ? 'checked' : ''} onchange="state.checklist[${i}]=this.checked;saveAcademyProgress();render();" />
                 <span>${item}</span>
               </label>
             `).join('')}
@@ -1697,6 +1769,16 @@
 
     applyFontScale();
     render();
+
+    // 重新整理網頁時自動檢查 Supabase 登入狀態
+    sb.auth.getSession().then(({ data: { session } }) => {
+      if (session && session.user) {
+        state.academyAuthed = true;
+        state.academyUserId = session.user.id;
+        state.academyUser = session.user.email;
+        loadAcademyProgress(session.user);
+      }
+    });
   </script>
 </body>
 </html>
