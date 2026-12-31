@@ -573,7 +573,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // Supabase 設定（已完成串接）
+    // Supabase 設定
     const SUPABASE_URL = 'https://blaihicaglkvwsrxevyi.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_VFpKlrgOHEL7Kve6h0mJiA_qW64FaqY';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -581,20 +581,23 @@
     const FONT_SCALES = [1, 1.12, 1.24];
     const FONT_LABELS = ['A', 'A+', 'A++'];
 
+    function getCurrentMeridianHour() {
+      const hr = new Date().getHours();
+      return hr === 23 || hr === 0 ? 23 : (hr % 2 === 1 ? hr : hr - 1);
+    }
+
     const state = {
       mode: 'client',
       lang: 'zh',
       tab: 0,
-      meridianTab: 0, // 0: 時辰保養, 1: 四大穴位, 2: 拍八虛
+      dietTab: 'five', // 'five' | 'nutrients'
+      meridianTab: 0,  // 0: 時辰保養, 1: 四大穴位, 2: 拍八虛
       fontIdx: Number(localStorage.getItem('flow_font_idx') || 0),
       academyAuthed: false,
       academyUserId: '',
       academyUser: '',
       selectedEl: 'wood',
-      selectedHour: (() => {
-        const hr = new Date().getHours();
-        return hr === 23 || hr === 0 ? 23 : (hr % 2 === 1 ? hr : hr - 1);
-      })(),
+      selectedHour: getCurrentMeridianHour(),
       forceLevel: 3,
       stretchSec: 30,
       stretchRunning: false,
@@ -706,46 +709,96 @@
       if (!name || !contact) return;
 
       const btn = e.target.querySelector('button[type="submit"]');
+      let statusEl = document.getElementById('apStatus');
+      if (!statusEl) {
+        statusEl = document.createElement('div');
+        statusEl.id = 'apStatus';
+        statusEl.style.cssText = 'margin-top:10px;font-size:12px;line-height:1.5;text-align:center;';
+        btn.parentNode.appendChild(statusEl);
+      }
+
       const oldText = btn.textContent;
       btn.disabled = true;
       btn.textContent = state.lang === 'zh' ? '送出申請中…' : 'Sending...';
+      statusEl.style.color = '#6E6A66';
+      statusEl.textContent = state.lang === 'zh' ? '正在傳送資料，請稍候…' : 'Sending request...';
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
 
       try {
         const res = await fetch('https://formspree.io/f/xgayqyqa', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          signal: controller.signal,
           body: JSON.stringify({
             表單類型: '教育版帳號開通申請',
             申請人姓名: name,
             聯繫方式: contact,
-            備註說明: note || '無'
+            備註說明: note || '無',
+            送出時間: new Date().toLocaleString('zh-TW')
           })
         });
+        clearTimeout(timer);
+
         if (res.ok) {
-          showToast(state.lang === 'zh' ? '已送出開通申請，核准後將聯繫您' : 'Request sent!');
+          statusEl.style.color = '#2E6F4E';
+          statusEl.textContent = state.lang === 'zh'
+            ? '✅ 已成功送出開通申請！審核完畢後將主動聯繫您。'
+            : '✅ Request sent! We will contact you soon.';
           e.target.reset();
         } else {
-          showToast(state.lang === 'zh' ? '送出失敗，請稍後再試' : 'Failed, please retry.');
+          throw new Error('Server error');
         }
       } catch (err) {
-        showToast(state.lang === 'zh' ? '網路異常，請稍後再試' : 'Network error.');
+        clearTimeout(timer);
+        statusEl.style.color = '#9B4D42';
+        statusEl.textContent = state.lang === 'zh'
+          ? '⚠️ 傳送逾時或網路異常，請重新整理網頁再試一次，或直接截圖傳給主理人。'
+          : '⚠️ Connection timeout. Please refresh the page and try again.';
       } finally {
         btn.disabled = false;
         btn.textContent = oldText;
       }
     }
 
+    const DAILY_NOTES = [
+      { zh: '像水面一樣，先讓波紋停下來，身體自然會慢慢清澈。今天不用急著去哪裡，先好好呼吸。', en: 'Like still water, let the ripples settle and the body naturally clears. No rush today—just breathe.' },
+      { zh: '痠與緊，是身體在輕輕叩門。不需要對抗它，只需要安靜地聽它說說話。', en: 'Tension is the body gently knocking. No need to fight it—just listen quietly.' },
+      { zh: '世界已經太快、太吵了。打開這裡的這幾十秒，是你專屬的安靜留白。', en: 'The world moves too fast. These quiet seconds here belong only to you.' },
+      { zh: '柔和不是沒有力量，而是允許緊繃像水一樣，順著吐氣慢慢流走。', en: 'Gentleness isn’t weakness—it’s allowing tension to flow out with your exhale, like water.' },
+      { zh: '先照顧好呼吸，把身體交還給自己。剩下的事，都排在這之後。', en: 'Tend to your breath first and bring your body home. Everything else can wait.' },
+      { zh: '不需要等到撐不住了才值得被照顧。此刻的一口溫水、一次深吐氣，就已經很好了。', en: 'You don’t have to wait until you’re exhausted to be cared for. One warm sip, one slow exhale is enough.' },
+      { zh: '今天的身體，只需要被溫柔接住，不需要被要求表現。', en: 'Today your body only needs to be gently held, not asked to perform.' },
+      { zh: '把肩膀從耳朵旁輕輕放回原本的位置，你會發現，原來呼吸可以這麼深。', en: 'Let your shoulders drop back down from your ears, and notice how deep your breath can be.' },
+      { zh: '每一份深沉的修復，都始於一個小小的停頓。今晚，早點把心收回來吧。', en: 'Every deep restoration begins with a small pause. Bring your mind home a little earlier tonight.' },
+      { zh: '讓溫熱慢慢走進末梢，像一圈一圈安靜擴散的漣漪，鬆開一整天的防備。', en: 'Let warmth travel to your fingertips, softening the day’s guard like quiet ripples.' },
+      { zh: '不急著成為更好的誰，只是單純地回到此刻、回到你的身體裡。', en: 'No need to rush into becoming someone better—simply return to this moment, inside your own body.' },
+      { zh: '真正的放鬆，是在不需要解釋、也不需要趕路的空氣裡，安穩地吐一口氣。', en: 'True rest is exhaling steadily in a space where nothing needs to be explained or hurried.' },
+      { zh: '給自己一點流動的空間吧。當呼吸不再憋著，卡住的地方也會慢慢鬆開。', en: 'Give yourself room to flow. When the breath is no longer held, tight places gently unwind.' },
+      { zh: '願你今晚睡得沉靜而安穩，像被一池微溫的水輕輕托住。', en: 'May you sleep deeply and calmly tonight, gently cradled like still, warm water.' }
+    ];
+
+    function getTodayNote() {
+      const now = new Date();
+      const dayIndex = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+      return DAILY_NOTES[dayIndex % DAILY_NOTES.length];
+    }
+
     const SERVICES = [
-      { id: 'deep120', name: '全身深層肌肉調理', nameEn: 'Deep Tissue Bodywork', mins: 120, desc: '' },
-      { id: 'meridian90', name: '全身經絡調理', nameEn: 'Full Body Meridian Care', mins: 90, desc: '' },
-      { id: 'head60', name: '頭部舒壓', nameEn: 'Head Relaxation', mins: 60, desc: '' },
-      { id: 'face90', name: '臉部撥筋（含頭肩頸）', nameEn: 'Facial Tendon Release (incl. Head & Neck)', mins: 90, desc: '' },
-      { id: 'algae90', name: '海綿微晶藻針', nameEn: 'Sponge Micro-Algae Peel', mins: 90, desc: '' },
-      { id: 'acid90', name: '三重酸液態皮秒', nameEn: 'Triple Acid Liquid Pico', mins: 90, desc: '' },
-      { id: 'posture180', name: '體態調整', nameEn: 'Posture Alignment', mins: 180, desc: '含肌肉、經絡、筋膜復位' },
-      { id: 'sport90', name: '運動按摩', nameEn: 'Sports Massage', mins: 90, desc: '針對運動高強度使用肌肉做釋放' },
-      { id: 'lymph120', name: '淋巴系統循環', nameEn: 'Lymphatic Circulation', mins: 120, desc: '調理淤滯水液' },
-      { id: 'foot60', name: '腳底按摩', nameEn: 'Foot Reflexology', mins: 60, desc: '透過反射區原理刺激大腦神經提醒身體修復' }
+      // 身體
+      { id: 'deep120', cat: 'body', name: '全身深層肌肉調理', nameEn: 'Deep Tissue Bodywork', mins: 120, desc: '針對深層痠痛與緊繃硬塊，徹底釋放肌肉壓力', descEn: 'Deep release for stubborn knots and muscle tension' },
+      { id: 'meridian90', cat: 'body', name: '全身經絡調理', nameEn: 'Full Body Meridian Care', mins: 90, desc: '疏通全身氣血循環，緩解疲勞與身體沉重感', descEn: 'Promotes circulation and eases full-body fatigue' },
+      { id: 'posture180', cat: 'body', name: '體態調整', nameEn: 'Posture Alignment', mins: 180, desc: '含肌肉、經絡、筋膜復位，改善歪斜與代償', descEn: 'Muscle, meridian & fascia alignment' },
+      { id: 'sport90', cat: 'body', name: '運動按摩', nameEn: 'Sports Massage', mins: 90, desc: '針對運動高強度使用肌肉做釋放與修復', descEn: 'Targeted recovery for high-intensity muscles' },
+      { id: 'lymph120', cat: 'body', name: '淋巴系統循環', nameEn: 'Lymphatic Circulation', mins: 120, desc: '調理淤滯水液，輕柔帶走身體腫脹與疲憊', descEn: 'Gentle drainage to ease stagnation and heaviness' },
+      // 臉頭
+      { id: 'head60', cat: 'face', name: '頭部舒壓', nameEn: 'Head Relaxation', mins: 60, desc: '放鬆頭皮與眼周緊繃，舒緩用腦過度與淺眠', descEn: 'Eases scalp/eye tension and supports restful sleep' },
+      { id: 'face90', cat: 'face', name: '臉部撥筋（含頭肩頸）', nameEn: 'Facial Tendon Release (incl. Head & Neck)', mins: 90, desc: '深層放鬆臉部線條，順帶鬆開頭肩頸僵硬', descEn: 'Releases facial tension along with head and neck' },
+      { id: 'algae90', cat: 'face', name: '海綿微晶藻針', nameEn: 'Sponge Micro-Algae Peel', mins: 90, desc: '溫和更新老廢角質，幫助肌膚細緻透亮', descEn: 'Gentle renewal for smoother, brighter skin' },
+      { id: 'acid90', cat: 'face', name: '三重酸液態皮秒', nameEn: 'Triple Acid Liquid Pico', mins: 90, desc: '調理粉刺與毛孔粗糙，讓膚觸更清爽平滑', descEn: 'Refines pores and texture for clearer skin' },
+      // 腳
+      { id: 'foot60', cat: 'foot', name: '腳底按摩', nameEn: 'Foot Reflexology', mins: 60, desc: '透過反射區原理刺激大腦神經，提醒身體修復', descEn: 'Stimulates reflex points to support body recovery' }
     ];
 
     function toggleService(id) {
@@ -1037,6 +1090,9 @@
 
     function setTab(i) {
       state.tab = i;
+      if (state.mode === 'client' && i === 3) {
+        state.selectedHour = getCurrentMeridianHour();
+      }
       render();
       document.getElementById('mainView').scrollTop = 0;
     }
@@ -1274,6 +1330,7 @@
     function renderClient() {
       const zh = state.lang === 'zh';
       if (state.tab === 0) {
+        const note = getTodayNote();
         return `
           <div class="card hero-card">
             <svg class="hero-logo" viewBox="0 0 100 100" fill="none">
@@ -1289,7 +1346,7 @@
 
           <div class="card card-soft">
             <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px;">${zh ? '今日陪伴小語' : 'Daily Note'}</div>
-            <div style="font-size:14px;line-height:1.6;">${zh ? '身體的痠、緊、累不是敵人，而是提醒你慢下來的訊號。今天先喝一口溫開水，放慢呼吸 30 秒吧。' : 'Soreness and tension are signals to slow down. Take a sip of warm water and breathe slowly for 30 seconds.'}</div>
+            <div style="font-size:14px;line-height:1.6;">${zh ? note.zh : note.en}</div>
           </div>
 
           <div class="grid-2" style="margin-bottom:14px;">
@@ -1315,70 +1372,71 @@
       if (state.tab === 1) {
         const el = FIVE_ELEMENTS.find(x => x.id === state.selectedEl);
         return `
-          <h2 class="section-title">${zh ? '五行五色溫熱飲食' : '5-Element Warm Diet'} <span class="tag-warm tag">${zh ? '無壓力提醒' : 'Daily Guide'}</span></h2>
-          <div class="element-dots">
-            ${FIVE_ELEMENTS.map(item => `
-              <button class="el-btn ${item.id === state.selectedEl ? 'active' : ''}" onclick="state.selectedEl='${item.id}';render();">
-                <div class="el-dot" style="background:${item.color};"></div>
-                <div>${zh ? item.zh : item.en}</div>
-              </button>
-            `).join('')}
-          </div>
-          <div class="card card-warm">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap;">
-              <strong style="font-size:15px;">${zh ? el.zh : el.en}｜${zh ? el.organ : el.organEn}</strong>
-              <span class="tag">${zh ? el.nutrients : el.nutrientsEn}</span>
-            </div>
-
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;text-align:center;">
-              <div style="background:rgba(255,255,255,0.7);border-radius:10px;padding:6px 4px;font-size:11px;">
-                <div style="color:var(--muted);">${zh ? '季節' : 'Season'}</div>
-                <div style="font-weight:700;margin-top:2px;">${zh ? el.season : el.seasonEn}</div>
-              </div>
-              <div style="background:rgba(255,255,255,0.7);border-radius:10px;padding:6px 4px;font-size:11px;">
-                <div style="color:var(--muted);">${zh ? '對應味覺' : 'Taste'}</div>
-                <div style="font-weight:700;margin-top:2px;">${zh ? el.taste : el.tasteEn}</div>
-              </div>
-              <div style="background:rgba(255,255,255,0.7);border-radius:10px;padding:6px 4px;font-size:11px;">
-                <div style="color:var(--muted);">${zh ? '情緒訊號' : 'Emotion'}</div>
-                <div style="font-weight:700;margin-top:2px;">${zh ? el.emotion : el.emotionEn}</div>
-              </div>
-            </div>
-
-            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
-              <strong>${zh ? '適合族群：' : 'For: '}</strong>${zh ? el.target : el.targetEn}
-            </div>
-
-            <div style="font-size:13px;line-height:1.65;margin-bottom:10px;">
-              ${zh ? el.tip : el.tipEn}
-            </div>
-
-            <div style="margin-bottom:8px;">
-              <div style="font-size:11px;font-weight:700;color:#7C6248;margin-bottom:5px;">${zh ? '推薦原型食材' : 'Recommended Foods'}</div>
-              <div style="display:flex;flex-wrap:wrap;gap:6px;">
-                ${(zh ? el.foods : el.foodsEn).map(f => `<span style="background:#FFFFFF;border:1px solid #E5DDD2;border-radius:999px;padding:3px 9px;font-size:12px;">${f}</span>`).join('')}
-              </div>
-            </div>
-
-            <div style="font-size:12px;line-height:1.55;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.65);margin-bottom:6px;">
-              <strong>${zh ? '經絡搭配：' : 'Acupoint: '}</strong>${zh ? el.acupoint : el.acupointEn}
-            </div>
-            <div style="font-size:12px;line-height:1.55;color:#7C584D;">
-              <strong>${zh ? '溫柔提醒：' : 'Note: '}</strong>${zh ? el.avoid : el.avoidEn}
-            </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#E8E3DA;padding:4px;border-radius:12px;margin-bottom:14px;">
+            <button onclick="state.dietTab='five';render();" style="border:none;border-radius:9px;padding:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;background:${state.dietTab === 'five' ? '#FFFFFF' : 'transparent'};color:${state.dietTab === 'five' ? 'var(--ink)' : 'var(--muted)'};box-shadow:${state.dietTab === 'five' ? '0 1px 4px rgba(0,0,0,0.06)' : 'none'};">
+              ${zh ? '五行五色飲食' : '5-Element Diet'}
+            </button>
+            <button onclick="state.dietTab='nutrients';render();" style="border:none;border-radius:9px;padding:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;background:${state.dietTab === 'nutrients' ? '#FFFFFF' : 'transparent'};color:${state.dietTab === 'nutrients' ? 'var(--ink)' : 'var(--muted)'};box-shadow:${state.dietTab === 'nutrients' ? '0 1px 4px rgba(0,0,0,0.06)' : 'none'};">
+              ${zh ? '六大營養素' : '6 Nutrients'}
+            </button>
           </div>
 
-          <h2 class="section-title" style="margin-top:18px;">${zh ? '人體六大營養素（療癒修復視角）' : '6 Essential Nutrients'}</h2>
-          ${NUTRIENTS.map(n => `
-            <div class="acc-item">
-              <button class="acc-head" onclick="toggleAcc(this)"><span>${n.title}</span><span>▾</span></button>
-              <div class="acc-body">
-                <div><strong>${zh ? '關鍵角色：' : 'Role: '}</strong>${n.role}</div>
-                <div style="margin-top:6px;"><strong>${zh ? '日常訊號：' : 'Signs: '}</strong>${n.signal}</div>
-                <div style="margin-top:6px;color:var(--accent);"><strong>${zh ? '溫熱建議：' : 'Tip: '}</strong>${n.advice}</div>
+          ${state.dietTab === 'five' ? `
+            <h2 class="section-title" style="margin-bottom:10px;">
+              ${zh ? '五行五色溫熱飲食' : '5-Element Warm Diet'}
+            </h2>
+            <div class="element-dots" style="margin-bottom:14px;">
+              ${FIVE_ELEMENTS.map(item => `
+                <button class="el-btn ${item.id === state.selectedEl ? 'active' : ''}" onclick="state.selectedEl='${item.id}';render();" style="border-radius:14px;padding:10px 4px;">
+                  <div class="el-dot" style="background:${item.color};"></div>
+                  <div style="font-size:11px;">${zh ? item.zh : item.en}</div>
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="card card-soft" style="padding:18px 16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+                <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;">${zh ? el.zh : el.en}｜${zh ? el.organ : el.organEn}</div>
+                <span class="tag tag-warm">${zh ? el.season : el.seasonEn}・${zh ? el.taste : el.tasteEn}</span>
+              </div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:12px;">
+                ${zh ? el.nutrients : el.nutrientsEn}｜${zh ? el.emotion : el.emotionEn}
+              </div>
+
+              <div style="font-size:13.5px;line-height:1.7;margin-bottom:14px;">
+                ${zh ? el.tip : el.tipEn}
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;">
+                ${(zh ? el.foods : el.foodsEn).map(f => `<span style="background:#FFFFFF;border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:12px;">${f}</span>`).join('')}
+              </div>
+
+              <div style="font-size:12px;line-height:1.6;color:#4A4643;padding-top:10px;border-top:1px dashed rgba(0,0,0,0.08);">
+                <div><strong>${zh ? '搭配：' : 'Pair with: '}</strong>${zh ? el.acupoint : el.acupointEn}</div>
+                <div style="color:#7C584D;margin-top:4px;"><strong>${zh ? '提醒：' : 'Note: '}</strong>${zh ? el.avoid : el.avoidEn}</div>
               </div>
             </div>
-          `).join('')}
+          ` : `
+            <h2 class="section-title" style="margin-bottom:10px;">
+              ${zh ? '人體六大營養素' : '6 Essential Nutrients'}
+              <span class="tag">${zh ? '療癒修復視角' : 'Recovery View'}</span>
+            </h2>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${NUTRIENTS.map(n => `
+                <div class="acc-item" style="margin:0;">
+                  <button class="acc-head" onclick="toggleAcc(this)">
+                    <span>${n.title}</span>
+                    <span>▾</span>
+                  </button>
+                  <div class="acc-body">
+                    <div><strong>${zh ? '關鍵角色：' : 'Role: '}</strong>${n.role}</div>
+                    <div style="margin-top:6px;"><strong>${zh ? '日常訊號：' : 'Signs: '}</strong>${n.signal}</div>
+                    <div style="margin-top:6px;color:var(--accent);"><strong>${zh ? '溫熱建議：' : 'Tip: '}</strong>${n.advice}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
         `;
       }
 
@@ -1509,22 +1567,35 @@
 
           <div class="field">
             <label>${zh ? '選擇療程（可多選）*' : 'Select Services (Multi-select) *'}</label>
-            <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
-              ${SERVICES.map(s => {
-                const checked = state.selectedServices.includes(s.id);
-                return `
-                  <label style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid ${checked ? 'var(--accent)' : 'var(--border)'};background:${checked ? 'var(--accent-soft)' : 'var(--surface)'};cursor:pointer;transition:all 0.15s;">
-                    <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleService('${s.id}')" style="width:17px;height:17px;margin-top:2px;accent-color:var(--accent);flex-shrink:0;" />
-                    <div style="flex:1;line-height:1.4;">
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                        <span style="font-size:13px;font-weight:700;color:var(--ink);">${zh ? s.name : s.nameEn}</span>
-                        <span style="font-size:11px;font-weight:600;color:var(--accent);white-space:nowrap;">${s.mins} min</span>
-                      </div>
-                      ${s.desc ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">${s.desc}</div>` : ''}
-                    </div>
-                  </label>
-                `;
-              }).join('')}
+            <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px;">
+              ${[
+                { key: 'body', zh: '身體', en: 'Body' },
+                { key: 'face', zh: '臉頭', en: 'Face & Head' },
+                { key: 'foot', zh: '腳', en: 'Foot' }
+              ].map(group => `
+                <div>
+                  <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;letter-spacing:1px;">
+                    ${zh ? group.zh : group.en}
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:8px;">
+                    ${SERVICES.filter(s => s.cat === group.key).map(s => {
+                      const checked = state.selectedServices.includes(s.id);
+                      return `
+                        <label style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid ${checked ? 'var(--accent)' : 'var(--border)'};background:${checked ? 'var(--accent-soft)' : 'var(--surface)'};cursor:pointer;transition:all 0.15s;">
+                          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleService('${s.id}')" style="width:17px;height:17px;margin-top:2px;accent-color:var(--accent);flex-shrink:0;" />
+                          <div style="flex:1;line-height:1.4;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                              <span style="font-size:13px;font-weight:700;color:var(--ink);">${zh ? s.name : s.nameEn}</span>
+                              <span style="font-size:11px;font-weight:600;color:var(--accent);white-space:nowrap;">${s.mins} min</span>
+                            </div>
+                            <div style="font-size:11px;color:var(--muted);margin-top:2px;">${zh ? s.desc : s.descEn}</div>
+                          </div>
+                        </label>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `).join('')}
             </div>
             ${pickedSvcs.length ? `
               <div style="margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--warm-soft);font-size:12px;color:#564536;display:flex;justify-content:space-between;align-items:center;">
@@ -1538,29 +1609,40 @@
             <label>${zh ? '預約老師／服務模式' : 'Therapist / Mode'}</label>
             <select id="bkTeacher" style="width:100%;min-height:42px;">
               <option>${zh ? '不指定（依所選課程為您安排）' : 'No preference'}</option>
-              <option>${zh ? '經絡老師' : 'Meridian Therapist'}</option>
-              <option>${zh ? '肌肉老師' : 'Muscle / Deep Tissue Therapist'}</option>
-              <option>${zh ? '兩人四手（經絡＋肌肉老師同時服務）' : 'Four-Hands (Both Therapists)'}</option>
+              <option>${zh ? 'Miller（肌肉 / 體態）' : 'Miller (Deep Tissue / Posture)'}</option>
+              <option>${zh ? 'Zola（經絡 / 臉部 / 芳療）' : 'Zola (Meridian / Facial)'}</option>
+              <option>${zh ? '兩人四手（Zola + Miller 同時服務）' : 'Four-Hands (Zola + Miller)'}</option>
             </select>
+            <div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--warm-soft);font-size:11px;line-height:1.65;color:#564536;">
+              <div><strong>【Miller】</strong>週三、六、日 晚間 19:30–22:00｜週四 白天及晚間（彈性預約）</div>
+              <div><strong>【Zola】</strong>週一、二、五、六、日 晚間 19:30–22:00｜週三、四 白天及晚間（彈性預約）</div>
+              <div><strong>【兩人四手】</strong>兩位老師同時服務，請以雙方共同空檔為主</div>
+            </div>
           </div>
+
           <div class="grid-2">
             <div class="field" style="min-width:0;">
               <label>${zh ? '希望日期 *' : 'Preferred Date *'}</label>
               <input id="bkDate" type="date" required style="width:100%;max-width:100%;min-width:0;-webkit-appearance:none;appearance:none;min-height:42px;" />
             </div>
             <div class="field" style="min-width:0;">
-              <label>${zh ? '希望晚間時段' : 'Evening Slot'}</label>
+              <label>${zh ? '希望時段' : 'Time Slot'}</label>
               <select id="bkTime" style="width:100%;min-height:42px;">
-                <option>${zh ? '18:00 開始' : '18:00'}</option>
                 <option>${zh ? '19:30 開始' : '19:30'}</option>
-                <option>${zh ? '21:00 開始（60-90分）' : '21:00 (60-90m)'}</option>
+                <option>${zh ? '20:30 開始' : '20:30'}</option>
+                <option>${zh ? '21:00 開始（60–90分）' : '21:00 (60–90m)'}</option>
+                <option>${zh ? '白天彈性時段（週三/四，請備註）' : 'Daytime flexible (Wed/Thu)'}</option>
                 <option>${zh ? '其他時間（請於備註說明）' : 'Other (See notes)'}</option>
               </select>
             </div>
           </div>
-          <div style="font-size:11px;color:var(--muted);margin:-4px 0 12px;line-height:1.5;">
-            ${zh ? '※ 以晚間預約為主。送出後將由專人確認老師檔期，收到回覆即算預約成功。' : '※ Evening slots primarily. Confirmed upon our reply.'}
+
+          <div style="font-size:11px;color:var(--muted);margin:-4px 0 12px;line-height:1.55;">
+            ${zh
+              ? '※ 晚間第一時段自 19:30 起。每週空檔有限，喜歡的時段可先預約保留；臨時有事改期或取消也沒關係，私訊我們即可安排。'
+              : '※ Evening slots start at 19:30. Slots are limited—feel free to reserve ahead or message us to reschedule.'}
           </div>
+
           <div class="field">
             <label>${zh ? '想加強的部位或備註（選填）' : 'Notes (Optional)'}</label>
             <input id="bkNote" placeholder="${zh ? '例如：近期肩頸緊繃、淺眠、孕期中…' : 'e.g. tight shoulders, light sleep...'}" />
