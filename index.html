@@ -6,14 +6,14 @@
   <title>媃·靜身體療癒所 | FLOW OF NI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #F7F5F0;
       --surface: #FFFFFF;
       --ink: #2C2A29;
-      --muted: #6E6A66;
+      --muted: #5E5A56;
       --accent: #4E5E58;
       --accent-soft: #E8ECEA;
       --warm: #A88E73;
@@ -34,6 +34,7 @@
       background: #E9E4DC;
       font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
       color: var(--ink);
+      -webkit-font-smoothing: antialiased;
     }
     body {
       display: flex;
@@ -75,12 +76,8 @@
       flex-shrink: 0;
     }
     .brand-mini svg { width: 28px; height: 28px; flex-shrink: 0; }
-    .brand-title {
-      line-height: 1.15;
-      white-space: nowrap;
-    }
+    .brand-title { line-height: 1.15; white-space: nowrap; }
     .brand-title .zh {
-      font-family: "Noto Serif TC", serif;
       font-weight: 700;
       font-size: 15px;
       letter-spacing: 1px;
@@ -89,7 +86,7 @@
     .brand-title .en {
       font-family: "Cormorant Garamond", serif;
       font-size: 9px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--muted);
       letter-spacing: 1.4px;
       white-space: nowrap;
@@ -121,10 +118,7 @@
       white-space: nowrap;
       font-family: inherit;
     }
-    .pill-btn.active {
-      background: var(--ink);
-      color: #fff;
-    }
+    .pill-btn.active { background: var(--ink); color: #fff; }
     .lang-btn {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -145,6 +139,7 @@
       padding: 16px 16px 88px;
       overflow-y: auto;
       zoom: var(--font-scale);
+      font-weight: 500;
     }
 
     .card {
@@ -153,62 +148,50 @@
       border-radius: var(--radius);
       padding: 16px;
       margin-bottom: 14px;
+      color: var(--ink);
     }
-    .card-soft {
-      background: var(--accent-soft);
-      border: none;
-    }
-    .card-warm {
-      background: var(--warm-soft);
-      border: none;
-    }
-    .card-danger {
-      background: var(--danger-soft);
-      border: 1px solid #E5C8C4;
-    }
+    .card-soft { background: var(--accent-soft); border: none; }
+    .card-warm { background: var(--warm-soft); border: none; }
+    .card-danger { background: var(--danger-soft); border: 1px solid #E5C8C4; }
 
     .hero-card {
       text-align: center;
       padding: 22px 16px;
       background: linear-gradient(180deg, #FFFFFF 0%, #F3EFE8 100%);
     }
-    .hero-logo {
-      width: 66px;
-      height: 66px;
-      margin: 0 auto 8px;
-    }
+    .hero-logo { width: 66px; height: 66px; margin: 0 auto 8px; }
     .hero-card h1 {
-      font-family: "Noto Serif TC", serif;
       margin: 0;
       font-size: 21px;
-      letter-spacing: 2.5px;
+      letter-spacing: 2px;
       font-weight: 700;
+      color: var(--ink);
     }
     .hero-card .sub {
       margin: 8px 0 0;
-      font-size: 13px;
+      font-size: 13.5px;
       color: var(--muted);
-      line-height: 1.6;
+      line-height: 1.65;
+      font-weight: 500;
     }
 
     h2.section-title {
-      font-family: "Noto Serif TC", serif;
       font-size: 16px;
+      font-weight: 700;
       margin: 4px 0 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.4px;
     }
     .tag {
       display: inline-block;
-      font-family: "Noto Sans TC", sans-serif;
       font-size: 11px;
       padding: 3px 8px;
       border-radius: 999px;
       background: var(--accent-soft);
-      color: var(--accent);
+      color: #3A5A4B;
       font-weight: 600;
       white-space: nowrap;
     }
@@ -234,11 +217,7 @@
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-ink { background: var(--ink); color: #fff; }
-    .btn-outline {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--ink);
-    }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--ink); }
     .btn-sm { padding: 7px 12px; font-size: 12px; width: auto; border-radius: 10px; }
 
     /* Tabs / Chips */
@@ -253,9 +232,9 @@
     .chip-row::-webkit-scrollbar { display: none; }
     .chip {
       flex: 0 0 auto;
-      border: 1px solid var(--border);
+      border: 1px solid #DFD7CC;
       background: var(--surface);
-      color: var(--muted);
+      color: #3E3A37;
       padding: 7px 12px;
       border-radius: 999px;
       font-size: 12px;
@@ -264,11 +243,7 @@
       white-space: nowrap;
       font-family: inherit;
     }
-    .chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
     /* Five elements dots */
     .element-dots {
@@ -285,15 +260,12 @@
       cursor: pointer;
       text-align: center;
       font-size: 12px;
+      font-weight: 500;
       color: var(--ink);
       transition: all 0.2s;
       font-family: inherit;
     }
-    .el-btn.active {
-      border-color: var(--ink);
-      background: var(--warm-soft);
-      font-weight: 700;
-    }
+    .el-btn.active { border-color: var(--accent); background: var(--warm-soft); font-weight: 700; }
     .el-dot {
       width: 18px;
       height: 18px;
@@ -303,10 +275,7 @@
     }
 
     /* Breath circle */
-    .breath-wrap {
-      text-align: center;
-      padding: 18px 10px;
-    }
+    .breath-wrap { text-align: center; padding: 18px 10px; }
     .breath-circle {
       width: 136px;
       height: 136px;
@@ -320,44 +289,19 @@
       color: var(--ink);
       font-weight: 700;
       transition: transform 1s ease-in-out;
-      box-shadow: 0 8px 24px rgba(107, 122, 116, 0.25);
+      box-shadow: 0 8px 24px rgba(78, 94, 88, 0.22);
     }
     .breath-circle.expand { transform: scale(1.18); }
     .breath-circle.contract { transform: scale(0.88); }
     .breath-phase { font-size: 15px; }
-    .breath-sec { font-size: 28px; margin-top: 2px; font-family: "Cormorant Garamond", serif; }
-
-    /* Timer */
-    .timer-display {
-      font-family: "Cormorant Garamond", serif;
-      font-size: 38px;
-      font-weight: 700;
-      text-align: center;
-      letter-spacing: 2px;
-      margin: 8px 0 12px;
-      color: var(--accent);
-    }
+    .breath-sec { font-size: 28px; margin-top: 2px; font-weight: 700; }
 
     /* Progress bar */
-    .progress-bar {
-      height: 8px;
-      background: #E5E0D8;
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 8px 0;
-    }
-    .progress-fill {
-      height: 100%;
-      background: var(--accent);
-      transition: width 0.3s ease;
-    }
+    .progress-bar { height: 8px; background: #E5E0D8; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+    .progress-fill { height: 100%; background: var(--accent); transition: width 0.3s ease; }
 
     /* Force Slider */
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      margin: 10px 0;
-    }
+    input[type="range"] { width: 100%; accent-color: var(--accent); margin: 10px 0; }
 
     /* Checklist */
     .check-row {
@@ -371,17 +315,8 @@
       cursor: pointer;
     }
     .check-row:last-child { border-bottom: none; }
-    .check-row input {
-      margin-top: 3px;
-      width: 17px;
-      height: 17px;
-      accent-color: var(--accent);
-      flex-shrink: 0;
-    }
-    .check-row.done span {
-      color: var(--muted);
-      text-decoration: line-through;
-    }
+    .check-row input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--accent); flex-shrink: 0; }
+    .check-row.done span { color: var(--muted); text-decoration: line-through; }
 
     /* Quiz */
     .quiz-opt {
@@ -394,6 +329,7 @@
       border: 1px solid var(--border);
       background: var(--surface);
       font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
       color: var(--ink);
       font-family: inherit;
@@ -407,7 +343,7 @@
       border-radius: 10px;
       font-size: 12px;
       line-height: 1.5;
-      color: #564536;
+      color: #4A3D31;
     }
 
     /* Bottom Nav */
@@ -454,15 +390,12 @@
       border-radius: 10px;
       background: var(--surface);
       font-size: 14px;
+      font-weight: 500;
       color: var(--ink);
       font-family: inherit;
     }
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .stat-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -470,7 +403,7 @@
       padding: 12px;
       text-align: center;
     }
-    .stat-num { font-family: "Cormorant Garamond", serif; font-size: 24px; font-weight: 700; color: var(--accent); }
+    .stat-num { font-size: 24px; font-weight: 700; color: var(--accent); }
     .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .toast {
@@ -491,20 +424,98 @@
     }
     .toast.show { opacity: 1; }
 
-    .compare-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .compare-box {
-      padding: 10px;
-      border-radius: 10px;
-      font-size: 12px;
-      line-height: 1.5;
-    }
+    .compare-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .compare-box { padding: 10px; border-radius: 10px; font-size: 12px; line-height: 1.5; }
     .compare-bad { background: var(--danger-soft); color: #6E2B23; }
     .compare-good { background: var(--accent-soft); color: #2B4239; }
+
+    /* 溫柔遮罩淡入 */
+    @keyframes fadeOverlay {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* 品牌故事：溫柔翻書動態 */
+    .book-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(247, 245, 240, 0.80);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      perspective: 1400px;
+      animation: fadeOverlay 0.28s ease-out;
+    }
+    @keyframes bookOpen {
+      0% { opacity: 0; transform: rotateY(-72deg) scale(0.94); }
+      55% { opacity: 1; }
+      100% { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+    .book-page {
+      width: 100%;
+      max-width: 370px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: linear-gradient(90deg, #F0ECE3 0%, #FBF9F5 4%, #FFFFFF 12%, #FFFFFF 100%);
+      border: 1px solid #E5E0D8;
+      border-radius: 6px 20px 20px 6px;
+      padding: 28px 24px 24px 28px;
+      box-shadow: -6px 0 14px rgba(44, 42, 41, 0.06) inset, 0 18px 40px rgba(44, 42, 41, 0.12);
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      animation: bookOpen 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 被愛小卡：溫柔浮現動態 */
+    .love-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(247, 245, 240, 0.80);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeOverlay 0.28s ease-out;
+    }
+    @keyframes loveFloatIn {
+      0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .love-card {
+      width: 100%;
+      max-width: 360px;
+      background: #FFFFFF;
+      border: 1px solid #E5E0D8;
+      border-radius: 22px;
+      padding: 28px 22px 24px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(44, 42, 41, 0.08);
+      animation: loveFloatIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 跑秒針圓鐘 */
+    .clock-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 8px 0 14px;
+    }
+    .clock-svg {
+      width: 132px;
+      height: 132px;
+      display: block;
+    }
+    .clock-hand {
+      transform-origin: 60px 60px;
+      transition: transform 0.25s linear;
+    }
   </style>
 </head>
 <body>
@@ -539,7 +550,6 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // Supabase 設定
     const SUPABASE_URL = 'https://blaihicaglkvwsrxevyi.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_VFpKlrgOHEL7Kve6h0mJiA_qW64FaqY';
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -568,12 +578,14 @@
       selectedStretch: 'downdog',
       meridianTab: 0,
       selectedHollow: 'elbow',
+      showHollowEnergy: false,
       fontIdx: Number(localStorage.getItem('flow_font_idx') || 0),
       academyAuthed: false,
       academyUserId: '',
       academyUser: '',
       selectedHour: getCurrentMeridianHour(),
       forceLevel: 3,
+      stretchGoal: 30,
       stretchSec: 30,
       stretchRunning: false,
       stretchTimer: null,
@@ -606,12 +618,7 @@
 
     async function loadAcademyProgress(user) {
       try {
-        const { data } = await sb
-          .from('academy_progress')
-          .select('*')
-          .eq('user_id', user.id)
-          .maybeSingle();
-
+        const { data } = await sb.from('academy_progress').select('*').eq('user_id', user.id).maybeSingle();
         if (data) {
           if (Array.isArray(data.checklist)) state.checklist = data.checklist;
           if (data.quiz_answers) state.quizAnswers = data.quiz_answers;
@@ -627,7 +634,6 @@
       const doneCount = state.checklist.filter(Boolean).length;
       const pct = Math.round((doneCount / CHECKLIST_ITEMS.length) * 100);
       const score = QUIZ.reduce((sum, q, i) => sum + (state.quizAnswers[i] === q.ans ? 1 : 0), 0);
-
       try {
         await sb.from('academy_progress').upsert({
           user_id: state.academyUserId,
@@ -697,7 +703,7 @@
       const oldText = btn.textContent;
       btn.disabled = true;
       btn.textContent = state.lang === 'zh' ? '送出申請中…' : 'Sending...';
-      statusEl.style.color = '#6E6A66';
+      statusEl.style.color = '#5E5A56';
       statusEl.textContent = state.lang === 'zh' ? '正在傳送資料，請稍候…' : 'Sending request...';
 
       const controller = new AbortController();
@@ -778,19 +784,16 @@
     }
 
     const SERVICES = [
-      // 身體
       { id: 'deep120', cat: 'body', name: '全身深層肌肉調理', nameEn: 'Deep Tissue Bodywork', mins: 120, desc: '針對深層痠痛與緊繃硬塊，徹底釋放肌肉壓力', descEn: 'Deep release for stubborn knots and muscle tension' },
       { id: 'meridian90', cat: 'body', name: '全身經絡調理', nameEn: 'Full Body Meridian Care', mins: 90, desc: '疏通全身氣血循環，緩解疲勞與身體沉重感', descEn: 'Promotes circulation and eases full-body fatigue' },
       { id: 'aroma120', cat: 'body', name: '芳香精油調理（含軟件卡牌分析・頌缽儀式）', nameEn: 'Aromatherapy, Card Reading & Singing Bowl', mins: 120, desc: '透過專屬軟件進行抽牌與能量分析，結合輕柔精油調理與頌缽聲波，深層安撫神經', descEn: 'Guided card pull and energy analysis, followed by gentle aromatherapy and singing bowl soothing' },
       { id: 'posture180', cat: 'body', name: '體態調整', nameEn: 'Posture Alignment', mins: 180, desc: '含肌肉、經絡、筋膜復位，改善歪斜與代償', descEn: 'Muscle, meridian & fascia alignment' },
       { id: 'sport90', cat: 'body', name: '運動按摩', nameEn: 'Sports Massage', mins: 90, desc: '針對運動高強度使用肌肉做釋放與修復', descEn: 'Targeted recovery for high-intensity muscles' },
       { id: 'lymph120', cat: 'body', name: '淋巴系統循環', nameEn: 'Lymphatic Circulation', mins: 120, desc: '調理淤滯水液，輕柔帶走身體腫脹與疲憊', descEn: 'Gentle drainage to ease stagnation and heaviness' },
-      // 臉頭
       { id: 'head60', cat: 'face', name: '頭部舒壓', nameEn: 'Head Relaxation', mins: 60, desc: '放鬆頭皮與眼周緊繃，舒緩用腦過度與淺眠', descEn: 'Eases scalp/eye tension and supports restful sleep' },
       { id: 'face90', cat: 'face', name: '臉部撥筋（含頭肩頸）', nameEn: 'Facial Tendon Release (incl. Head & Neck)', mins: 90, desc: '深層放鬆臉部線條，順帶鬆開頭肩頸僵硬', descEn: 'Releases facial tension along with head and neck' },
       { id: 'algae90', cat: 'face', name: '海綿微晶藻針', nameEn: 'Sponge Micro-Algae Peel', mins: 90, desc: '溫和更新老廢角質，幫助肌膚細緻透亮', descEn: 'Gentle renewal for smoother, brighter skin' },
       { id: 'acid90', cat: 'face', name: '三重酸液態皮秒', nameEn: 'Triple Acid Liquid Pico', mins: 90, desc: '調理粉刺與毛孔粗糙，讓膚觸更清爽平滑', descEn: 'Refines pores and texture for clearer skin' },
-      // 腳
       { id: 'foot60', cat: 'foot', name: '腳底按摩', nameEn: 'Foot Reflexology', mins: 60, desc: '透過反射區原理刺激大腦神經，提醒身體修復', descEn: 'Stimulates reflex points to support body recovery' }
     ];
 
@@ -841,7 +844,7 @@
       '膳食纖維': { tZh: '膳食纖維', tEn: 'Dietary Fiber', dZh: '溫柔帶動腸胃蠕動、照顧腸道菌相，讓身體代謝更輕盈。', dEn: 'Supports gentle digestion and gut balance so the body feels lighter.' },
       '優質蛋白': { tZh: '優質蛋白', tEn: 'Quality Protein', dZh: '肌肉纖維、韌帶與膠原蛋白修復的原料，幫助放鬆後的組織重建彈性。', dEn: 'Building blocks for muscles, ligaments, and collagen repair.' },
       '植物多醣體': { tZh: '植物多醣體', tEn: 'Plant Polysaccharides', dZh: '天然的保水與溫潤成分，幫助滋潤乾燥的呼吸道與黏膜，也支援免疫力。', dEn: 'Naturally hydrating compounds that soothe dry tissues and support immunity.' },
-      '礦物質（鎂、鋅）': { tZh: '鎂與鋅', tEn: 'Magnesium & Zinc', dZh: '鎂幫助肌肉與神經放鬆；鋅參與組織修復與能量代謝，是存底氣的好幫手。', dEn: 'Magnesium aids relaxation while zinc supports tissue repair and energy.' },
+      '礦物質（鎂・鋅）': { tZh: '鎂與鋅', tEn: 'Magnesium & Zinc', dZh: '鎂幫助肌肉與神經放鬆；鋅參與組織修復與能量代謝，是存底氣的好幫手。', dEn: 'Magnesium aids relaxation while zinc supports tissue repair and energy.' },
       '花青素': { tZh: '花青素', tEn: 'Anthocyanins', dZh: '深色食物中的抗氧化成分，有助保護血管彈性、照顧眼睛與循環。', dEn: 'Antioxidants in dark foods that support circulation and eye comfort.' },
       '花椰菜': { tZh: '花椰菜', tEn: 'Broccoli', dZh: '富含葉酸、維生素 C 與蘿蔔硫素，清燙或快炒溫熱吃，幫助抗氧化與放鬆。', dEn: 'Rich in folate, Vitamin C, and antioxidants; enjoy lightly steamed or sautéed.' },
       '菠菜': { tZh: '菠菜', tEn: 'Spinach', dZh: '含有豐富的鎂與鐵質，鎂能協助緊繃的肌肉與神經慢慢鬆下來。', dEn: 'Packed with magnesium and iron to help tight muscles and nerves unwind.' },
@@ -874,7 +877,7 @@
       { id: 'fire', color: '#C96F63', zh: '赤・火', en: 'Red', headline: '手腳冷・易淺眠', headlineEn: 'Cold Hands & Light Sleep', nutrients: '鐵質、茄紅素、植化素', nutrientsEn: 'Iron, Lycopene, Phytonutrients', foods: ['紅棗', '枸杞', '溫熱番茄', '紅豆'], foodsEn: ['Red dates', 'Goji berries', 'Warm tomato', 'Adzuki beans'], tip: '這幾天循環感覺偏涼，可以多喝點溫熱的紅棗茶、枸杞或吃點溫熱番茄料理，讓手腳慢慢回暖。', tipEn: 'Try warm red date tea, goji berries, or warm tomato dishes to support gentle warmth.', note: '少喝冰水與冰咖啡，冷飲會讓末梢循環收縮得更明顯。', noteEn: 'Skip iced water and iced coffee so peripheral circulation stays warm.' },
       { id: 'earth', color: '#D4A85B', zh: '黃・土', en: 'Yellow', headline: '易脹氣・身體重', headlineEn: 'Bloating & Heaviness', nutrients: '優質碳水、膳食纖維', nutrientsEn: 'Complex Carbs, Fiber', foods: ['南瓜', '地瓜', '小米粥', '山藥'], foodsEn: ['Pumpkin', 'Sweet potato', 'Millet porridge', 'Yam'], tip: '最近身體比較沉重，飲食盡量選溫熱好消化的南瓜、地瓜或小米粥，細嚼慢嚥就很好。', tipEn: 'Choose warm, easily digestible foods like pumpkin, sweet potato, or millet porridge.', note: '減少精緻甜食、生冷沙拉與手搖冰飲，避免腸胃負擔過重。', noteEn: 'Limit refined sugar, cold salads, and iced drinks.' },
       { id: 'metal', color: '#E8E6E1', zh: '白・金', en: 'White', headline: '易乾燥・呼吸淺', headlineEn: 'Dryness & Shallow Breath', nutrients: '優質蛋白、植物多醣體', nutrientsEn: 'Protein, Polysaccharides', foods: ['白木耳', '山藥', '蓮藕', '溫燉水梨'], foodsEn: ['White fungus', 'Chinese yam', 'Lotus root', 'Steamed pear'], tip: '換季空氣偏乾，平時可以多吃溫潤的山藥、白木耳或蓮藕，搭配慢吐氣深呼吸保養一下。', tipEn: 'Enjoy Chinese yam, white fungus, or lotus root alongside slow deep breathing.', note: '少吃過度辛辣燒烤，冷氣房裡記得放杯溫水並留意頸部保暖。', noteEn: 'Limit overly spicy foods and keep your neck warm in AC rooms.' },
-      { id: 'water', color: '#4A4E54', zh: '黑・水', en: 'Black', headline: '深層累・易腰痠', headlineEn: 'Deep Fatigue & Lower Back', nutrients: '礦物質（鎂、鋅）、花青素', nutrientsEn: 'Magnesium, Zinc, Anthocyanins', foods: ['黑芝麻', '黑豆', '核桃', '海帶'], foodsEn: ['Black sesame', 'Black beans', 'Walnuts', 'Kelp'], tip: '這陣子有點透支，睡前除了溫熱泡腳，平時也能吃點黑芝麻、黑豆或核桃，慢慢幫身體存一點底氣。', tipEn: 'Try a warm foot soak before bed and add black sesame, black beans, or walnuts.', note: '少吃過鹹重口味加工品，睡前少滑手機讓身心早點關機。', noteEn: 'Cut back on overly salty processed foods and late-night scrolling.' }
+      { id: 'water', color: '#4A4E54', zh: '黑・水', en: 'Black', headline: '深層累・易腰痠', headlineEn: 'Deep Fatigue & Lower Back', nutrients: '礦物質（鎂・鋅）、花青素', nutrientsEn: 'Magnesium & Zinc, Anthocyanins', foods: ['黑芝麻', '黑豆', '核桃', '海帶'], foodsEn: ['Black sesame', 'Black beans', 'Walnuts', 'Kelp'], tip: '這陣子有點透支，睡前除了溫熱泡腳，平時也能吃點黑芝麻、黑豆或核桃，慢慢幫身體存一點底氣。', tipEn: 'Try a warm foot soak before bed and add black sesame, black beans, or walnuts.', note: '少吃過鹹重口味加工品，睡前少滑手機讓身心早點關機。', noteEn: 'Cut back on overly salty processed foods and late-night scrolling.' }
     ];
 
     const NUTRIENTS = [
@@ -1025,6 +1028,14 @@
       }, 1000);
     }
 
+    function setStretchGoal(sec) {
+      clearInterval(state.stretchTimer);
+      state.stretchRunning = false;
+      state.stretchGoal = sec;
+      state.stretchSec = sec;
+      render();
+    }
+
     function toggleStretch() {
       if (state.stretchRunning) {
         clearInterval(state.stretchTimer);
@@ -1032,17 +1043,21 @@
         render();
         return;
       }
-      if (state.stretchSec <= 0) state.stretchSec = 30;
+      if (state.stretchSec <= 0) state.stretchSec = state.stretchGoal;
       state.stretchRunning = true;
       render();
       state.stretchTimer = setInterval(() => {
         state.stretchSec--;
-        const d = document.getElementById('stretchDisplay');
-        if (d) d.textContent = `00:${String(state.stretchSec).padStart(2, '0')}`;
+        const elapsed = state.stretchGoal - state.stretchSec;
+        const deg = (elapsed / state.stretchGoal) * 360;
+        const hand = document.getElementById('stretchHand');
+        const txt = document.getElementById('stretchClockText');
+        if (hand) hand.style.transform = `rotate(${deg}deg)`;
+        if (txt) txt.textContent = `${state.stretchSec}s`;
         if (state.stretchSec <= 0) {
           clearInterval(state.stretchTimer);
           state.stretchRunning = false;
-          showToast(state.lang === 'zh' ? '完成拉伸，記得慢慢喝點溫水' : 'Done! Sip some warm water.');
+          showToast(state.lang === 'zh' ? '完成伸展，記得慢慢喝點溫水' : 'Done! Sip some warm water.');
           render();
         }
       }, 1000);
@@ -1051,7 +1066,7 @@
     function resetStretch() {
       clearInterval(state.stretchTimer);
       state.stretchRunning = false;
-      state.stretchSec = 30;
+      state.stretchSec = state.stretchGoal;
       render();
     }
 
@@ -1212,37 +1227,38 @@
               <path d="M16 63C28 82 72 82 84 63" stroke="#2C2A29" stroke-width="3.5" stroke-linecap="round"/>
               <path d="M10 71C26 92 74 92 90 71" stroke="#2C2A29" stroke-width="3" stroke-linecap="round"/>
             </svg>
-            <h1>媃·靜身體療癒所</h1>
+            <h1>${zh ? '媃·靜身體療癒所' : 'FLOW OF NI'}</h1>
+            ${!zh ? `<div style="font-size:11px;letter-spacing:1.2px;color:#4E5E58;margin-top:4px;font-weight:600;">Flow of Naturalistic Intelligence</div>` : ''}
             <p class="sub">${zh ? '柔和、沉靜與流動。先照顧好呼吸，把身體交還給自己。' : 'Gentle, calm, and flowing. Bring your breath home.'}</p>
-            <div style="margin-top:10px;font-size:11.5px;color:#4E5E58;letter-spacing:0.8px;">
+            <div style="margin-top:10px;font-size:11.5px;color:#4E5E58;letter-spacing:0.6px;font-weight:600;">
               ${zh ? '點擊了解品牌故事 →' : 'Our Story →'}
             </div>
           </div>
 
           ${state.showBrandStory ? `
-            <div onclick="state.showBrandStory=false;render();" style="position:fixed;inset:0;background:rgba(44,42,41,0.45);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;">
-              <div onclick="event.stopPropagation()" style="width:100%;max-width:380px;max-height:82vh;overflow-y:auto;background:#FBF9F5;border:1px solid #E5E0D8;border-radius:20px;padding:24px 20px;box-shadow:0 16px 40px rgba(0,0,0,0.18);">
+            <div class="book-modal-overlay" onclick="state.showBrandStory=false;render();">
+              <div class="book-page" onclick="event.stopPropagation()">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-                  <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;color:#2C2A29;letter-spacing:1.5px;">
+                  <div style="font-size:18px;font-weight:700;color:#2C2A29;letter-spacing:1px;">
                     ${zh ? '關於媃·靜' : 'About FLOW OF NI'}
                   </div>
-                  <button type="button" onclick="state.showBrandStory=false;render();" style="background:none;border:none;font-size:18px;color:#6E6A66;cursor:pointer;padding:2px 6px;">✕</button>
+                  <button type="button" onclick="state.showBrandStory=false;render();" style="background:none;border:none;font-size:18px;color:#5E5A56;cursor:pointer;padding:2px 6px;">✕</button>
                 </div>
-                <div style="font-size:13.5px;line-height:1.85;color:#3E3A37;display:flex;flex-direction:column;gap:12px;">
+                <div style="font-size:14px;line-height:1.85;color:#2C2A29;display:flex;flex-direction:column;gap:12px;">
                   ${zh ? `
                     <p style="margin:0;"><strong>「媃·靜」代表柔和、沉靜與流動。</strong></p>
                     <p style="margin:0;">我們相信，身體的痠、緊與疲憊從來不是敵人，而是提醒你慢下來的溫柔訊號。在這個太快、太吵的時代裡，我們想替你留下一小塊不用趕路、不用解釋的安靜留白。</p>
                     <p style="margin:0;">這裡結合了物理治療視角的身體評估邏輯，與東方經絡、溫熱循環的日常智慧。不靠蠻力，也不製造焦慮，只透過穩定而有溫度的雙手，陪你把緊繃交給呼吸，把身體交還給自己。</p>
                     <p style="margin:0;padding-top:10px;border-top:1px dashed #DFD7CC;font-size:12.5px;color:#5E4B39;">如同我們標誌上的水波漣漪——願每一次的停頓，都能讓你睡得更沉靜、走得更輕盈。</p>
                   ` : `
-                    <p style="margin:0;"><strong>FLOW OF NI embodies gentleness, stillness, and flow.</strong></p>
+                    <p style="margin:0;"><strong>FLOW OF NI — Flow of Naturalistic Intelligence.</strong><br/>It embodies gentleness, stillness, and a quiet awareness of your body’s natural rhythm.</p>
                     <p style="margin:0;">We believe tension and fatigue are never enemies—they are gentle signals inviting you to slow down. In a world that moves too fast, we hold a quiet space where nothing needs to be rushed or explained.</p>
                     <p style="margin:0;">Combining physical-therapy-informed assessment with traditional meridian wisdom, our care relies on steady, warm hands rather than force—guiding your breath back home.</p>
                     <p style="margin:0;padding-top:10px;border-top:1px dashed #DFD7CC;font-size:12.5px;color:#5E4B39;">Like ripples settling on still water, may every pause leave you rested, grounded, and lighter.</p>
                   `}
                 </div>
-                <button type="button" class="btn" onclick="state.showBrandStory=false;render();" style="margin-top:18px;background:#4E5E58;color:#FFFFFF;border-radius:12px;padding:10px;">
-                  ${zh ? '回到首頁' : 'Back to Home'}
+                <button type="button" class="btn" onclick="state.showBrandStory=false;render();" style="margin-top:20px;background:#4E5E58;color:#FFFFFF;border-radius:12px;padding:11px;">
+                  ${zh ? '輕輕闔上' : 'Close Book'}
                 </button>
               </div>
             </div>
@@ -1251,7 +1267,7 @@
           <div class="card card-soft" onclick="state.loveIdx = Math.floor(Math.random() * LOVE_MESSAGES.length); state.showDailyLove=true; render();" style="cursor:pointer;transition:transform 0.15s;" onmousedown="this.style.transform='scale(0.985)'" onmouseup="this.style.transform='scale(1)'" onmouseleave="this.style.transform='scale(1)'">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
               <div style="font-size:12px;font-weight:700;color:#3A5A4B;">${zh ? '今日陪伴小語' : 'Daily Note'}</div>
-              <div style="font-size:11px;color:#4E5E58;">${zh ? '點我打開 →' : 'Open →'}</div>
+              <div style="font-size:11px;color:#4E5E58;font-weight:600;">${zh ? '點我打開 →' : 'Open →'}</div>
             </div>
             <div style="font-size:14px;line-height:1.65;color:#2C2A29;">${zh ? note.zh : note.en}</div>
           </div>
@@ -1259,12 +1275,12 @@
           ${state.showDailyLove ? (() => {
             const love = LOVE_MESSAGES[state.loveIdx % LOVE_MESSAGES.length];
             return `
-              <div onclick="state.showDailyLove=false;render();" style="position:fixed;inset:0;background:rgba(44,42,41,0.45);backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;">
-                <div onclick="event.stopPropagation()" style="width:100%;max-width:360px;background:#FBF9F5;border:1px solid #E5E0D8;border-radius:20px;padding:26px 22px;text-align:center;box-shadow:0 16px 40px rgba(0,0,0,0.18);">
-                  <div style="font-size:11px;letter-spacing:2px;color:#4E5E58;font-weight:600;margin-bottom:10px;">
+              <div class="love-modal-overlay" onclick="state.showDailyLove=false;render();">
+                <div class="love-card" onclick="event.stopPropagation()">
+                  <div style="font-size:11px;letter-spacing:2px;color:#4E5E58;font-weight:700;margin-bottom:12px;">
                     ${zh ? '給此刻的你' : 'FOR YOU RIGHT NOW'}
                   </div>
-                  <div style="font-family:'Noto Serif TC',serif;font-size:16.5px;line-height:1.9;color:#2C2A29;margin:12px 0 22px;">
+                  <div style="font-size:16px;font-weight:500;line-height:1.85;color:#2C2A29;margin:8px 0 24px;">
                     「${zh ? love.zh : love.en}」
                   </div>
                   <div style="display:flex;gap:8px;">
@@ -1314,9 +1330,7 @@
           </div>
 
           ${state.dietTab === 'five' ? `
-            <h2 class="section-title" style="margin-bottom:10px;">
-              ${zh ? '五行五色溫熱飲食' : '5-Element Warm Diet'}
-            </h2>
+            <h2 class="section-title" style="margin-bottom:10px;">${zh ? '五行五色溫熱飲食' : '5-Element Warm Diet'}</h2>
             <div class="element-dots" style="margin-bottom:14px;">
               ${FIVE_ELEMENTS.map(item => `
                 <button class="el-btn ${item.id === state.selectedEl ? 'active' : ''}" onclick="state.selectedEl='${item.id}';state.fiveInfoKey='';render();" style="border-radius:14px;padding:10px 4px;">
@@ -1327,7 +1341,7 @@
             </div>
 
             <div class="card card-soft" style="padding:18px 16px;">
-              <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
+              <div style="font-size:18px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;">
                 <button type="button" onclick="state.fiveInfoKey=(state.fiveInfoKey==='${el.id}'?'':'${el.id}');render();" style="background:none;border:none;border-bottom:1.5px dashed #4E5E58;padding:0 2px 1px;font:inherit;color:inherit;cursor:pointer;">
                   ${zh ? el.zh : el.en}
                 </button>
@@ -1339,7 +1353,7 @@
                 <span>${zh ? '推薦營養素：' : 'Nutrients: '}</span>
                 ${(zh ? el.nutrients : el.nutrientsEn).split(zh ? '、' : ', ').map((n, idx) => {
                   const keyZh = zh ? n : (el.nutrients.split('、')[idx] || n);
-                  return `<button type="button" onclick="state.fiveInfoKey=(state.fiveInfoKey==='${keyZh}'?'':'${keyZh}');render();" style="background:none;border:none;border-bottom:1px dotted #7C756E;padding:0 1px;font-size:12px;font-family:inherit;color:#3E3A37;font-weight:600;cursor:pointer;">${n}</button>`;
+                  return `<button type="button" onclick="state.fiveInfoKey=(state.fiveInfoKey==='${keyZh}'?'':'${keyZh}');render();" style="background:none;border:none;border-bottom:1px dotted #7C756E;padding:0 1px;font-size:12px;font-family:inherit;color:#2C2A29;font-weight:700;cursor:pointer;">${n}</button>`;
                 }).join('<span>、</span>')}
               </div>
 
@@ -1351,7 +1365,7 @@
                 ${el.foods.map((fZh, idx) => {
                   const label = zh ? fZh : el.foodsEn[idx];
                   const active = state.fiveInfoKey === fZh;
-                  return `<button type="button" onclick="state.fiveInfoKey=(state.fiveInfoKey==='${fZh}'?'':'${fZh}');render();" style="background:${active ? '#4E5E58' : '#FFFFFF'};color:${active ? '#FFFFFF' : 'var(--ink)'};border:1px solid ${active ? '#4E5E58' : '#DFD7CC'};border-radius:999px;padding:5px 12px;font-size:12px;font-family:inherit;cursor:pointer;transition:all 0.15s;">${label}</button>`;
+                  return `<button type="button" onclick="state.fiveInfoKey=(state.fiveInfoKey==='${fZh}'?'':'${fZh}');render();" style="background:${active ? '#4E5E58' : '#FFFFFF'};color:${active ? '#FFFFFF' : 'var(--ink)'};border:1px solid ${active ? '#4E5E58' : '#DFD7CC'};border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;transition:all 0.15s;">${label}</button>`;
                 }).join('')}
               </div>
 
@@ -1361,7 +1375,7 @@
               </button>
 
               ${state.fiveInfoKey && FIVE_GLOSSARY[state.fiveInfoKey] ? `
-                <div style="margin-top:12px;background:#FFFFFF;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.65;color:#3E3A37;">
+                <div style="margin-top:12px;background:#FFFFFF;border:1px solid var(--border);border-radius:12px;padding:12px 14px;font-size:12.5px;line-height:1.65;color:#2C2A29;">
                   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
                     <strong style="color:#3A5A4B;">${zh ? FIVE_GLOSSARY[state.fiveInfoKey].tZh : FIVE_GLOSSARY[state.fiveInfoKey].tEn}</strong>
                     <button type="button" onclick="state.fiveInfoKey='';render();" style="background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;">✕</button>
@@ -1377,7 +1391,7 @@
             </h2>
             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;">
               ${NUTRIENTS.map(n => `
-                <button onclick="state.selectedNutrient='${n.id}';render();" style="border:1px solid ${n.id === state.selectedNutrient ? '#4E5E58' : 'var(--border)'};background:${n.id === state.selectedNutrient ? '#4E5E58' : 'var(--surface)'};border-radius:12px;padding:10px 6px;font-size:12px;font-weight:${n.id === state.selectedNutrient ? '700' : '500'};color:${n.id === state.selectedNutrient ? '#FFFFFF' : 'var(--ink)'};cursor:pointer;font-family:inherit;transition:all 0.15s;">
+                <button onclick="state.selectedNutrient='${n.id}';render();" style="border:1px solid ${n.id === state.selectedNutrient ? '#4E5E58' : 'var(--border)'};background:${n.id === state.selectedNutrient ? '#4E5E58' : 'var(--surface)'};border-radius:12px;padding:10px 6px;font-size:12px;font-weight:${n.id === state.selectedNutrient ? '700' : '600'};color:${n.id === state.selectedNutrient ? '#FFFFFF' : 'var(--ink)'};cursor:pointer;font-family:inherit;transition:all 0.15s;">
                   ${zh ? n.shortZh : n.shortEn}
                 </button>
               `).join('')}
@@ -1385,13 +1399,13 @@
 
             <div class="card card-soft" style="padding:18px 16px;">
               <div style="margin-bottom:12px;">
-                <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;color:#2C2A29;margin-bottom:6px;">${zh ? nu.titleZh : nu.titleEn}</div>
+                <div style="font-size:18px;font-weight:700;color:#2C2A29;margin-bottom:6px;">${zh ? nu.titleZh : nu.titleEn}</div>
                 <span style="display:inline-block;background:#FFFFFF;border:1px solid #DFD7CC;color:#5E4B39;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;">${zh ? nu.tagZh : nu.tagEn}</span>
               </div>
               <div style="font-size:13.5px;line-height:1.7;margin-bottom:12px;color:#2C2A29;">
                 ${zh ? nu.roleZh : nu.roleEn}
               </div>
-              <div style="font-size:12.5px;line-height:1.65;color:#3E3A37;padding-top:10px;border-top:1px dashed rgba(0,0,0,0.12);">
+              <div style="font-size:12.5px;line-height:1.65;color:#2C2A29;padding-top:10px;border-top:1px dashed rgba(0,0,0,0.12);">
                 <div style="margin-bottom:6px;"><strong>${zh ? '常見訊號：' : 'Signs: '}</strong>${zh ? nu.signalZh : nu.signalEn}</div>
                 <div style="color:#3A5A4B;"><strong>${zh ? '溫熱建議：' : 'Tip: '}</strong>${zh ? nu.adviceZh : nu.adviceEn}</div>
               </div>
@@ -1417,6 +1431,8 @@
         ];
         const oil = OILS.find(o => o.id === state.selectedOil) || OILS[0];
         const st = STRETCHES.find(x => x.id === state.selectedStretch) || STRETCHES[0];
+        const elapsed = state.stretchGoal - state.stretchSec;
+        const deg = (elapsed / state.stretchGoal) * 360;
 
         return `
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#E8E3DA;padding:4px;border-radius:12px;margin-bottom:14px;">
@@ -1441,12 +1457,12 @@
 
             <div class="card card-soft" style="padding:16px;">
               <div style="margin-bottom:10px;">
-                <strong style="font-size:14px;font-family:'Noto Serif TC',serif;display:block;margin-bottom:6px;">${zh ? '搭配精油・聞香小儀式' : 'Aromatherapy Pairing'}</strong>
+                <strong style="font-size:14px;display:block;margin-bottom:6px;">${zh ? '搭配精油・聞香小儀式' : 'Aromatherapy Pairing'}</strong>
                 <span style="display:inline-block;background:#FFFFFF;border:1px solid #DFD7CC;color:#5E4B39;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;">${zh ? oil.tagZh : oil.tagEn}</span>
               </div>
               <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px;">
                 ${OILS.map(o => `
-                  <button onclick="state.selectedOil='${o.id}';render();" style="border:1px solid ${o.id === state.selectedOil ? '#4E5E58' : '#DFD7CC'};background:${o.id === state.selectedOil ? '#4E5E58' : '#FFFFFF'};border-radius:10px;padding:7px 4px;font-size:11px;font-weight:${o.id === state.selectedOil ? '700' : '500'};color:${o.id === state.selectedOil ? '#FFFFFF' : '#3E3A37'};cursor:pointer;font-family:inherit;">
+                  <button onclick="state.selectedOil='${o.id}';render();" style="border:1px solid ${o.id === state.selectedOil ? '#4E5E58' : '#DFD7CC'};background:${o.id === state.selectedOil ? '#4E5E58' : '#FFFFFF'};border-radius:10px;padding:7px 4px;font-size:11px;font-weight:${o.id === state.selectedOil ? '700' : '600'};color:${o.id === state.selectedOil ? '#FFFFFF' : '#3E3A37'};cursor:pointer;font-family:inherit;">
                     ${zh ? o.zh : o.en}
                   </button>
                 `).join('')}
@@ -1456,18 +1472,39 @@
               </div>
             </div>
           ` : `
-            <div class="card" style="padding:16px 16px 14px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-                <h2 class="section-title" style="margin:0;">${zh ? '舒展計時' : 'Stretch Timer'}</h2>
-                <span style="font-size:12px;color:var(--muted);">${zh ? '建議每動作 30 秒' : '30s per pose'}</span>
+            <div class="card" style="padding:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+                <h2 class="section-title" style="margin:0;">${zh ? '舒展秒針計時' : 'Stretch Clock'}</h2>
+                <div style="display:flex;gap:4px;">
+                  <button type="button" onclick="setStretchGoal(30)" style="border:1px solid ${state.stretchGoal === 30 ? '#4E5E58' : '#DFD7CC'};background:${state.stretchGoal === 30 ? '#4E5E58' : '#FFFFFF'};color:${state.stretchGoal === 30 ? '#FFFFFF' : '#3E3A37'};border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">30s</button>
+                  <button type="button" onclick="setStretchGoal(60)" style="border:1px solid ${state.stretchGoal === 60 ? '#4E5E58' : '#DFD7CC'};background:${state.stretchGoal === 60 ? '#4E5E58' : '#FFFFFF'};color:${state.stretchGoal === 60 ? '#FFFFFF' : '#3E3A37'};border-radius:999px;padding:3px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">60s</button>
+                </div>
               </div>
-              <div class="timer-display" id="stretchDisplay" style="margin:4px 0 12px;">00:${String(state.stretchSec).padStart(2, '0')}</div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">
+                ${zh ? '每動作建議 30 秒到 1 分鐘，讓筋膜完整舒展。' : 'Hold 30s to 1 min per pose so the fascia releases fully.'}
+              </div>
+
+              <div class="clock-wrap">
+                <svg class="clock-svg" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="52" fill="#FBF9F5" stroke="#DFD7CC" stroke-width="2.5" />
+                  ${Array.from({ length: 12 }).map((_, i) => {
+                    const angle = i * 30;
+                    return `<line x1="60" y1="13" x2="60" y2="${i % 3 === 0 ? 20 : 17}" stroke="#8C857D" stroke-width="${i % 3 === 0 ? 2.5 : 1.5}" transform="rotate(${angle} 60 60)" stroke-linecap="round"/>`;
+                  }).join('')}
+                  <g id="stretchHand" class="clock-hand" style="transform:rotate(${deg}deg);">
+                    <line x1="60" y1="66" x2="60" y2="20" stroke="#4E5E58" stroke-width="2.5" stroke-linecap="round" />
+                  </g>
+                  <circle cx="60" cy="60" r="4" fill="#2C2A29" />
+                </svg>
+                <div id="stretchClockText" style="font-size:18px;font-weight:700;color:#4E5E58;margin-top:6px;">${state.stretchSec}s</div>
+              </div>
+
               <div class="grid-2" style="gap:8px;">
                 <button class="btn" onclick="toggleStretch()" style="background:#4E5E58;color:#FFFFFF;padding:10px 14px;border-radius:10px;font-size:13.5px;">
                   ${state.stretchRunning ? (zh ? '暫停' : 'Pause') : (zh ? '開始計時' : 'Start')}
                 </button>
                 <button class="btn" onclick="resetStretch()" style="background:#FFFFFF;border:1px solid #DFD7CC;color:#3E3A37;padding:10px 14px;border-radius:10px;font-size:13.5px;">
-                  ${zh ? '重設 30s' : 'Reset'}
+                  ${zh ? `重設 ${state.stretchGoal}s` : `Reset ${state.stretchGoal}s`}
                 </button>
               </div>
             </div>
@@ -1482,9 +1519,7 @@
 
             <div class="card card-soft" style="padding:18px 16px;">
               <div style="margin-bottom:12px;">
-                <div style="font-family:'Noto Serif TC',serif;font-size:18px;font-weight:700;color:#2C2A29;margin-bottom:6px;">
-                  ${zh ? st.zh : st.en}
-                </div>
+                <div style="font-size:18px;font-weight:700;color:#2C2A29;margin-bottom:6px;">${zh ? st.zh : st.en}</div>
                 <span style="display:inline-block;background:#FFFFFF;border:1px solid #DFD7CC;color:#5E4B39;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;">
                   ${zh ? st.areaZh : st.areaEn}
                 </span>
@@ -1531,7 +1566,7 @@
             </div>
             <div class="card card-soft" style="padding:20px 18px;">
               <div style="margin-bottom:10px;">
-                <div style="font-size:17px;font-weight:700;font-family:'Noto Serif TC',serif;color:#2C2A29;margin-bottom:6px;">
+                <div style="font-size:17px;font-weight:700;color:#2C2A29;margin-bottom:6px;">
                   ${zh ? `${cur.zhi}｜${cur.name}` : cur.nameEn}
                 </div>
                 <span style="display:inline-block;background:#FFFFFF;border:1px solid #DFD7CC;color:#5E4B39;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;">
@@ -1552,7 +1587,7 @@
               ${acupoints.map(a => `
                 <div class="card" style="margin:0;padding:14px 16px;">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-                    <strong style="font-size:15px;font-family:'Noto Serif TC',serif;">${zh ? a.nameZh : a.nameEn}</strong>
+                    <strong style="font-size:15px;">${zh ? a.nameZh : a.nameEn}</strong>
                     ${a.warnZh ? `<span class="tag tag-danger">${zh ? a.warnZh : a.warnEn}</span>` : ''}
                   </div>
                   <div style="font-size:12px;color:var(--muted);margin-top:4px;">${zh ? a.locZh : a.locEn}</div>
@@ -1564,10 +1599,34 @@
 
           ${state.meridianTab === 2 ? (() => {
             const HOLLOWS = [
-              { id: 'elbow', shortZh: '兩肘窩', shortEn: 'Elbows', titleZh: '兩肘窩｜鬆開胸口與肩頸', titleEn: 'Inner Elbows｜Open Chest', tagZh: '心・肺能量', tagEn: 'Heart & Lung', tipZh: '覺得胸悶、肩頸僵硬、呼吸比較淺的時候，手肘微彎，用空心掌輕拍內側橫紋約 30 下，微溫就好。', tipEn: 'When your chest or neck feels tight, gently pat the inner elbow crease with a cupped palm ~30 times until warm.' },
-              { id: 'armpit', shortZh: '兩腋窩', shortEn: 'Armpits', titleZh: '兩腋窩｜釋放壓力與悶氣', titleEn: 'Armpits｜Release Stress', tagZh: '肝經能量', tagEn: 'Liver Flow', tipZh: '工作壓力大、覺得心煩或兩側肋骨緊緊的時候，單手舉起托住後腦，另一手空心掌輕拍腋窩凹陷處至微熱即可。', tipEn: 'Raise one arm behind your head and softly pat the armpit hollow to ease stress and ribcage tension.' },
-              { id: 'groin', shortZh: '腹股溝', shortEn: 'Groin', titleZh: '兩髀（腹股溝）｜活絡下半身', titleEn: 'Groin Crease｜Lower Body', tagZh: '脾・胃能量', tagEn: 'Spleen & Stomach', tipZh: '久坐循環差、下半身感覺沉重或容易脹氣時，站立或微坐輕拍大腿根部凹槽，溫和帶動循環。', tipEn: 'Gently pat where your thighs meet the pelvis to ease sitting stiffness and heavy legs.' },
-              { id: 'knee', shortZh: '膝窩', shortEn: 'Back of Knees', titleZh: '兩膕（膝窩）｜舒緩腰背腿累', titleEn: 'Behind Knees｜Back & Legs', tagZh: '腎・膀胱能量', tagEn: 'Kidney & Bladder', tipZh: '走了一整天、腰背痠緊或小腿腫脹的時候，坐著用空心掌輕輕拍打膝蓋後方凹陷處，微溫微鬆就好。', tipEn: 'Sit and gently pat behind each knee with a cupped palm to soothe tired legs and lower back tension.' }
+              {
+                id: 'elbow', shortZh: '兩肘窩', shortEn: 'Elbows', titleZh: '兩肘窩｜鬆開胸口與肩頸', titleEn: 'Inner Elbows｜Open Chest', tagZh: '心・肺能量', tagEn: 'Heart & Lung',
+                tipZh: '覺得胸悶、肩頸僵硬、呼吸比較淺的時候，手肘微彎，用空心掌輕拍內側橫紋約 30 下，微溫就好。',
+                tipEn: 'When your chest or neck feels tight, gently pat the inner elbow crease with a cupped palm ~30 times until warm.',
+                energyZh: '心經與肺經經過手肘內側，輕拍這裡就像幫胸口開一扇窗，有助於把鬱悶的氣吐出來、讓呼吸變得更深更順。',
+                energyEn: 'Heart and Lung meridians cross here—gentle patting helps open the chest and deepen your breath.'
+              },
+              {
+                id: 'armpit', shortZh: '兩腋窩', shortEn: 'Armpits', titleZh: '兩腋窩｜釋放壓力與悶氣', titleEn: 'Armpits｜Release Stress', tagZh: '肝經能量', tagEn: 'Liver Flow',
+                tipZh: '工作壓力大、覺得心煩或兩側肋骨緊緊的時候，單手舉起托住後腦，另一手空心掌輕拍腋窩凹陷處至微熱即可。',
+                tipEn: 'Raise one arm behind your head and softly pat the armpit hollow to ease stress and ribcage tension.',
+                energyZh: '腋窩是疏通壓力與情緒能量的關鍵通道。輕柔拍打能幫助緊繃的兩側肋骨與神經慢慢鬆開。',
+                energyEn: 'A key pathway for releasing stress and emotional tightness along the ribcage.'
+              },
+              {
+                id: 'groin', shortZh: '腹股溝', shortEn: 'Groin', titleZh: '兩髀（腹股溝）｜活絡下半身', titleEn: 'Groin Crease｜Lower Body', tagZh: '脾・胃能量', tagEn: 'Spleen & Stomach',
+                tipZh: '久坐循環差、下半身感覺沉重或容易脹氣時，站立或微坐輕拍大腿根部凹槽，溫和帶動循環。',
+                tipEn: 'Gently pat where your thighs meet the pelvis to ease sitting stiffness and heavy legs.',
+                energyZh: '脾胃主導運化與水分代謝。溫和拍打腹股溝能帶動下半身的循環流動，減輕久坐後的沉重感。',
+                energyEn: 'Supports digestion, fluid flow, and warmer circulation in the lower body.'
+              },
+              {
+                id: 'knee', shortZh: '膝窩', shortEn: 'Back of Knees', titleZh: '兩膕（膝窩）｜舒緩腰背腿累', titleEn: 'Behind Knees｜Back & Legs', tagZh: '腎・膀胱能量', tagEn: 'Kidney & Bladder',
+                tipZh: '走了一整天、腰背痠緊或小腿腫脹的時候，坐著用空心掌輕輕拍打膝蓋後方凹陷處，微溫微鬆就好。',
+                tipEn: 'Sit and gently pat behind each knee with a cupped palm to soothe tired legs and lower back tension.',
+                energyZh: '膝窩是膀胱經與腎經交會的重要區域，掌管腰背與身體底氣。輕拍至微溫能幫助釋放腰背痠緊、幫身體存回一點暖意與能量。',
+                energyEn: 'Kidney and Bladder pathways meet behind the knee—gentle warmth eases lower back fatigue and restores grounding energy.'
+              }
             ];
             const h = HOLLOWS.find(x => x.id === state.selectedHollow) || HOLLOWS[0];
             return `
@@ -1581,7 +1640,7 @@
 
               <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px;">
                 ${HOLLOWS.map(item => `
-                  <button onclick="state.selectedHollow='${item.id}';render();" style="border:1px solid ${item.id === state.selectedHollow ? '#4E5E58' : '#DFD7CC'};background:${item.id === state.selectedHollow ? '#4E5E58' : '#FFFFFF'};border-radius:12px;padding:10px 4px;font-size:12px;font-weight:${item.id === state.selectedHollow ? '700' : '500'};color:${item.id === state.selectedHollow ? '#FFFFFF' : '#3E3A37'};cursor:pointer;font-family:inherit;transition:all 0.15s;">
+                  <button onclick="state.selectedHollow='${item.id}';state.showHollowEnergy=false;render();" style="border:1px solid ${item.id === state.selectedHollow ? '#4E5E58' : '#DFD7CC'};background:${item.id === state.selectedHollow ? '#4E5E58' : '#FFFFFF'};border-radius:12px;padding:10px 4px;font-size:12px;font-weight:${item.id === state.selectedHollow ? '700' : '600'};color:${item.id === state.selectedHollow ? '#FFFFFF' : '#3E3A37'};cursor:pointer;font-family:inherit;transition:all 0.15s;">
                     ${zh ? item.shortZh : item.shortEn}
                   </button>
                 `).join('')}
@@ -1589,13 +1648,22 @@
 
               <div class="card card-soft" style="padding:18px 16px;">
                 <div style="margin-bottom:12px;">
-                  <div style="font-family:'Noto Serif TC',serif;font-size:17px;font-weight:700;color:#2C2A29;margin-bottom:6px;">
+                  <div style="font-size:17px;font-weight:700;color:#2C2A29;margin-bottom:8px;">
                     ${zh ? h.titleZh : h.titleEn}
                   </div>
-                  <span style="display:inline-block;background:#FFFFFF;border:1px solid #DFD7CC;color:#5E4B39;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;">
-                    ${zh ? h.tagZh : h.tagEn}
-                  </span>
+                  <button type="button" onclick="state.showHollowEnergy=!state.showHollowEnergy;render();" style="display:inline-flex;align-items:center;gap:4px;background:${state.showHollowEnergy ? '#4E5E58' : '#FFFFFF'};border:1px solid ${state.showHollowEnergy ? '#4E5E58' : '#DFD7CC'};color:${state.showHollowEnergy ? '#FFFFFF' : '#5E4B39'};font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.15s;">
+                    <span>${zh ? h.tagZh : h.tagEn}</span>
+                    <span style="font-size:10px;opacity:0.8;">${state.showHollowEnergy ? '▴' : '▾'}</span>
+                  </button>
                 </div>
+
+                ${state.showHollowEnergy ? `
+                  <div style="background:#FFFFFF;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;line-height:1.65;color:#2C2A29;">
+                    <strong style="color:#3A5A4B;">${zh ? '能量小提醒：' : 'Energy Note: '}</strong>
+                    ${zh ? h.energyZh : h.energyEn}
+                  </div>
+                ` : ''}
+
                 <div style="font-size:13.5px;line-height:1.75;color:#2C2A29;">
                   ${zh ? h.tipZh : h.tipEn}
                 </div>
