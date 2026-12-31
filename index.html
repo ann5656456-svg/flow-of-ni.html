@@ -77,142 +77,53 @@
     }
     .brand-mini svg { width: 28px; height: 28px; flex-shrink: 0; }
     .brand-title { line-height: 1.15; white-space: nowrap; }
-    .brand-title .zh {
-      font-weight: 700;
-      font-size: 15px;
-      letter-spacing: 1px;
-      white-space: nowrap;
-    }
-    .brand-title .en {
-      font-family: "Cormorant Garamond", serif;
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--muted);
-      letter-spacing: 1.4px;
-      white-space: nowrap;
-    }
+    .brand-title .zh { font-weight: 700; font-size: 15px; letter-spacing: 1px; white-space: nowrap; }
+    .brand-title .en { font-family: "Cormorant Garamond", serif; font-size: 9px; font-weight: 700; color: var(--muted); letter-spacing: 1.4px; white-space: nowrap; }
 
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-    }
-    .pill-switch {
-      display: flex;
-      background: #E8E3DA;
-      padding: 2px;
-      border-radius: 999px;
-      flex-shrink: 0;
-    }
+    .header-controls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .pill-switch { display: flex; background: #E8E3DA; padding: 2px; border-radius: 999px; flex-shrink: 0; }
     .pill-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 8px;
-      border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.2s;
-      white-space: nowrap;
-      font-family: inherit;
+      border: none; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600;
+      padding: 4px 8px; border-radius: 999px; cursor: pointer; transition: all 0.2s; white-space: nowrap; font-family: inherit;
     }
     .pill-btn.active { background: var(--ink); color: #fff; }
     .lang-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 11px;
-      font-weight: 600;
-      padding: 4px 6px;
-      border-radius: 8px;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      font-family: inherit;
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: 11px; font-weight: 600;
+      padding: 4px 6px; border-radius: 8px; cursor: pointer; white-space: nowrap; flex-shrink: 0; font-family: inherit;
     }
 
     /* Main Content */
-    .main {
-      flex: 1;
-      padding: 16px 16px 88px;
-      overflow-y: auto;
-      zoom: var(--font-scale);
-      font-weight: 500;
-    }
+    .main { flex: 1; padding: 16px 16px 88px; overflow-y: auto; zoom: var(--font-scale); font-weight: 500; }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 14px;
-      color: var(--ink);
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 14px; color: var(--ink);
     }
     .card-soft { background: var(--accent-soft); border: none; }
     .card-warm { background: var(--warm-soft); border: none; }
     .card-danger { background: var(--danger-soft); border: 1px solid #E5C8C4; }
 
-    .hero-card {
-      text-align: center;
-      padding: 22px 16px;
-      background: linear-gradient(180deg, #FFFFFF 0%, #F3EFE8 100%);
-    }
+    .hero-card { text-align: center; padding: 22px 16px; background: linear-gradient(180deg, #FFFFFF 0%, #F3EFE8 100%); }
     .hero-logo { width: 66px; height: 66px; margin: 0 auto 8px; }
-    .hero-card h1 {
-      margin: 0;
-      font-size: 21px;
-      letter-spacing: 2px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-    .hero-card .sub {
-      margin: 8px 0 0;
-      font-size: 13.5px;
-      color: var(--muted);
-      line-height: 1.65;
-      font-weight: 500;
-    }
+    .hero-card h1 { margin: 0; font-size: 21px; letter-spacing: 2px; font-weight: 700; color: var(--ink); }
+    .hero-card .sub { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.65; font-weight: 500; }
 
     h2.section-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 4px 0 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      letter-spacing: 0.4px;
+      font-size: 16px; font-weight: 700; margin: 4px 0 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; letter-spacing: 0.4px;
     }
     .tag {
-      display: inline-block;
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: #3A5A4B;
-      font-weight: 600;
-      white-space: nowrap;
+      display: inline-block; font-size: 11px; padding: 3px 8px; border-radius: 999px;
+      background: var(--accent-soft); color: #3A5A4B; font-weight: 600; white-space: nowrap;
     }
     .tag-warm { background: var(--warm-soft); color: #5E4B39; }
     .tag-danger { background: var(--danger-soft); color: var(--danger); }
 
     /* Buttons */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      border: none;
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
-      width: 100%;
-      font-family: inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 12px; padding: 11px 16px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: transform 0.1s, opacity 0.2s; width: 100%; font-family: inherit;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: var(--accent); color: #fff; }
@@ -221,75 +132,30 @@
     .btn-sm { padding: 7px 12px; font-size: 12px; width: auto; border-radius: 10px; }
 
     /* Tabs / Chips */
-    .chip-row {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
-      scrollbar-width: none;
-    }
+    .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
     .chip-row::-webkit-scrollbar { display: none; }
     .chip {
-      flex: 0 0 auto;
-      border: 1px solid #DFD7CC;
-      background: var(--surface);
-      color: #3E3A37;
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      font-family: inherit;
+      flex: 0 0 auto; border: 1px solid #DFD7CC; background: var(--surface); color: #3E3A37;
+      padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; font-family: inherit;
     }
     .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
 
     /* Five elements dots */
-    .element-dots {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .element-dots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
     .el-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      border-radius: 12px;
-      padding: 8px 4px;
-      cursor: pointer;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--ink);
-      transition: all 0.2s;
-      font-family: inherit;
+      border: 1px solid var(--border); background: var(--surface); border-radius: 12px; padding: 8px 4px;
+      cursor: pointer; text-align: center; font-size: 12px; font-weight: 500; color: var(--ink); transition: all 0.2s; font-family: inherit;
     }
     .el-btn.active { border-color: var(--accent); background: var(--warm-soft); font-weight: 700; }
-    .el-dot {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      margin: 0 auto 4px;
-      border: 1px solid rgba(0,0,0,0.08);
-    }
+    .el-dot { width: 18px; height: 18px; border-radius: 50%; margin: 0 auto 4px; border: 1px solid rgba(0,0,0,0.08); }
 
     /* Breath circle */
     .breath-wrap { text-align: center; padding: 18px 10px; }
     .breath-circle {
-      width: 136px;
-      height: 136px;
-      border-radius: 50%;
+      width: 136px; height: 136px; border-radius: 50%;
       background: radial-gradient(circle, #DCE5E1 0%, #9FB0A9 100%);
-      margin: 0 auto 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: var(--ink);
-      font-weight: 700;
-      transition: transform 1s ease-in-out;
-      box-shadow: 0 8px 24px rgba(78, 94, 88, 0.22);
+      margin: 0 auto 14px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--ink); font-weight: 700; transition: transform 1s ease-in-out; box-shadow: 0 8px 24px rgba(78, 94, 88, 0.22);
     }
     .breath-circle.expand { transform: scale(1.18); }
     .breath-circle.contract { transform: scale(0.88); }
@@ -305,14 +171,8 @@
 
     /* Checklist */
     .check-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px dashed var(--border);
-      font-size: 13px;
-      line-height: 1.5;
-      cursor: pointer;
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px 0;
+      border-bottom: 1px dashed var(--border); font-size: 13px; line-height: 1.5; cursor: pointer;
     }
     .check-row:last-child { border-bottom: none; }
     .check-row input { margin-top: 3px; width: 17px; height: 17px; accent-color: var(--accent); flex-shrink: 0; }
@@ -320,62 +180,23 @@
 
     /* Quiz */
     .quiz-opt {
-      display: block;
-      width: 100%;
-      text-align: left;
-      padding: 10px 12px;
-      margin-top: 8px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      color: var(--ink);
-      font-family: inherit;
+      display: block; width: 100%; text-align: left; padding: 10px 12px; margin-top: 8px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--surface);
+      font-size: 13px; font-weight: 500; cursor: pointer; color: var(--ink); font-family: inherit;
     }
     .quiz-opt.correct { background: #E3EFE8; border-color: #4D8B68; color: #204E35; font-weight: 600; }
     .quiz-opt.wrong { background: #F7E7E5; border-color: #B45A4F; color: #6E2B23; }
-    .quiz-explain {
-      margin-top: 8px;
-      padding: 10px;
-      background: var(--warm-soft);
-      border-radius: 10px;
-      font-size: 12px;
-      line-height: 1.5;
-      color: #4A3D31;
-    }
+    .quiz-explain { margin-top: 8px; padding: 10px; background: var(--warm-soft); border-radius: 10px; font-size: 12px; line-height: 1.5; color: #4A3D31; }
 
     /* Bottom Nav */
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      max-width: 430px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(10px);
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px 10px;
-      z-index: 30;
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 430px; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 4px 10px; z-index: 30;
     }
     .nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 600;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      padding: 4px 2px;
-      cursor: pointer;
-      white-space: nowrap;
-      font-family: inherit;
+      border: none; background: transparent; color: var(--muted); font-size: 10px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px; cursor: pointer; white-space: nowrap; font-family: inherit;
     }
     .nav-btn .ico { font-size: 17px; }
     .nav-btn.active { color: var(--ink); }
@@ -384,43 +205,18 @@
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: var(--muted); }
     .field input, .field select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface);
-      font-size: 14px;
-      font-weight: 500;
-      color: var(--ink);
-      font-family: inherit;
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface); font-size: 14px; font-weight: 500; color: var(--ink); font-family: inherit;
     }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .stat-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-    }
+    .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
     .stat-num { font-size: 24px; font-weight: 700; color: var(--accent); }
     .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     .toast {
-      position: fixed;
-      top: 70px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--ink);
-      color: #fff;
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 12px;
-      z-index: 99;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s;
-      white-space: nowrap;
+      position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff;
+      padding: 9px 16px; border-radius: 999px; font-size: 12px; z-index: 99; opacity: 0; pointer-events: none; transition: opacity 0.25s; white-space: nowrap;
     }
     .toast.show { opacity: 1; }
 
@@ -435,20 +231,11 @@
       to   { opacity: 1; }
     }
 
-    /* 品牌故事：溫柔翻書動態 */
+    /* 品牌故事：溫柔翻書與多頁切換動態 */
     .book-modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(247, 245, 240, 0.80);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      perspective: 1400px;
-      animation: fadeOverlay 0.28s ease-out;
+      position: fixed; inset: 0; background: rgba(247, 245, 240, 0.80); backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px); z-index: 100; display: flex; align-items: center; justify-content: center;
+      padding: 20px; perspective: 1400px; animation: fadeOverlay 0.28s ease-out;
     }
     @keyframes bookOpen {
       0% { opacity: 0; transform: rotateY(-72deg) scale(0.94); }
@@ -456,66 +243,48 @@
       100% { opacity: 1; transform: rotateY(0deg) scale(1); }
     }
     .book-page {
-      width: 100%;
-      max-width: 370px;
-      max-height: 82vh;
-      overflow-y: auto;
+      width: 100%; max-width: 370px; max-height: 82vh; overflow-y: auto;
       background: linear-gradient(90deg, #F0ECE3 0%, #FBF9F5 4%, #FFFFFF 12%, #FFFFFF 100%);
-      border: 1px solid #E5E0D8;
-      border-radius: 6px 20px 20px 6px;
-      padding: 28px 24px 24px 28px;
+      border: 1px solid #E5E0D8; border-radius: 6px 20px 20px 6px; padding: 26px 24px 22px 26px;
       box-shadow: -6px 0 14px rgba(44, 42, 41, 0.06) inset, 0 18px 40px rgba(44, 42, 41, 0.12);
-      transform-origin: left center;
-      transform-style: preserve-3d;
-      animation: bookOpen 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform-origin: left center; transform-style: preserve-3d;
+      animation: bookOpen 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+    @keyframes pageTurn {
+      0%   { opacity: 0.25; transform: rotateY(-16deg) translateX(6px); }
+      100% { opacity: 1; transform: rotateY(0deg) translateX(0); }
+    }
+    .book-page-turn { animation: pageTurn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .book-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 20px; padding-top: 14px; border-top: 1px dashed #DFD7CC; gap: 8px;
+    }
+    .book-nav-btn {
+      background: #FFFFFF; border: 1px solid #DFD7CC; color: #3E3A37; border-radius: 10px;
+      padding: 7px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .book-nav-btn.primary { background: #4E5E58; border-color: #4E5E58; color: #FFFFFF; }
+    .book-nav-btn:disabled { opacity: 0.35; cursor: default; }
 
     /* 被愛小卡：溫柔浮現動態 */
     .love-modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(247, 245, 240, 0.80);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      animation: fadeOverlay 0.28s ease-out;
+      position: fixed; inset: 0; background: rgba(247, 245, 240, 0.80); backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px); z-index: 100; display: flex; align-items: center; justify-content: center;
+      padding: 20px; animation: fadeOverlay 0.28s ease-out;
     }
     @keyframes loveFloatIn {
       0% { opacity: 0; transform: translateY(18px) scale(0.96); }
       100% { opacity: 1; transform: translateY(0) scale(1); }
     }
     .love-card {
-      width: 100%;
-      max-width: 360px;
-      background: #FFFFFF;
-      border: 1px solid #E5E0D8;
-      border-radius: 22px;
-      padding: 28px 22px 24px;
-      text-align: center;
-      box-shadow: 0 14px 36px rgba(44, 42, 41, 0.08);
-      animation: loveFloatIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      width: 100%; max-width: 360px; background: #FFFFFF; border: 1px solid #E5E0D8; border-radius: 22px;
+      padding: 26px 22px 22px; text-align: center; box-shadow: 0 14px 36px rgba(44, 42, 41, 0.08);
+      animation: loveFloatIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     /* 跑秒針圓鐘 */
-    .clock-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      margin: 8px 0 14px;
-    }
-    .clock-svg {
-      width: 132px;
-      height: 132px;
-      display: block;
-    }
-    .clock-hand {
-      transform-origin: 60px 60px;
-      transition: transform 0.25s linear;
-    }
+    .clock-wrap { display: flex; flex-direction: column; align-items: center; margin: 8px 0 14px; }
+    .clock-svg { width: 132px; height: 132px; display: block; }
   </style>
 </head>
 <body>
@@ -567,6 +336,7 @@
       lang: 'zh',
       tab: 0,
       showBrandStory: false,
+      storyPage: 0,
       showDailyLove: false,
       loveIdx: 0,
       dietTab: 'five',
@@ -577,6 +347,7 @@
       selectedOil: 'lavender',
       selectedStretch: 'downdog',
       meridianTab: 0,
+      showHourHabit: false,
       selectedHollow: 'elbow',
       showHollowEnergy: false,
       fontIdx: Number(localStorage.getItem('flow_font_idx') || 0),
@@ -745,6 +516,45 @@
       }
     }
 
+    const STORY_PAGES = [
+      {
+        chZh: 'Chapter 01｜品牌起源', chEn: 'Chapter 01｜Origin',
+        titleZh: 'NI：自然智慧的流動', titleEn: 'Flow of Naturalistic Intelligence',
+        bodyZh: '「NI」是 Naturalistic Intelligence（自然智慧）的縮寫；「媃」代表美好的女子，「靜」是安靜與慢。\n\n在節奏過快、焦慮普遍的時代裡，媃·靜身體療癒所 (FLOW OF NI) 誕生於一個單純的初衷：建立一個不強迫推銷、不製造恐慌，讓人能真正降速、重新聽懂身體聲音的空間。',
+        bodyEn: '“NI” stands for Naturalistic Intelligence. “Rou” (媃) honors the graceful woman; “Jing” (靜) means stillness and slowness.\n\nIn a fast, anxious world, FLOW OF NI was founded on a simple promise: to build a calm space free of sales pressure, where people can slow down and truly hear their bodies.'
+      },
+      {
+        chZh: 'Chapter 02｜核心哲學', chEn: 'Chapter 02｜Philosophy',
+        titleZh: '把照顧權，還給每一個人', titleEn: 'Returning Care to Yourself',
+        bodyZh: '我們相信，痠、緊、疲憊從來不是敵人，而是身體提醒你慢下來的溫柔訊號。\n\n身體療癒不只停留在店內的 90 到 120 分鐘。透過順應自然的飲食、呼吸節律與日常伸展，我們陪你穩定身體狀態——在自我照顧的過程裡，更懂自己，也更愛自己。',
+        bodyEn: 'We believe tension and fatigue are never enemies—they are gentle signals inviting you to slow down.\n\nTrue restoration extends beyond a 90–120 minute session. Through natural eating, breath, and daily movement, we help you steady your body—knowing and loving yourself more deeply.'
+      },
+      {
+        chZh: 'Chapter 03｜專業系統', chEn: 'Chapter 03｜Methodology',
+        titleZh: '科學評估 × 東方循環智慧', titleEn: 'PT Logic × Meridian Wisdom',
+        bodyZh: '不同於傳統單靠經驗或蠻力的美容美體業，媃·靜建立了一套中西整合的標準化體系：\n\n• 內在骨架：以物理治療 (PT) 視角為基礎，嚴守安全評估、紅旗警訊判斷與生物力學發力。\n• 外在溫度：結合東方經絡五行、子午流注與溫熱飲食，將專業翻譯成聽得懂的日常語言。',
+        bodyEn: 'Moving beyond guesswork or sheer force, FLOW OF NI integrates East and West into one standardized system:\n\n• Structural Core: Physical-therapy-informed safety screening, red flags, and ergonomic mechanics.\n• Warmth & Flow: Meridian wisdom, circadian rhythms, and five-element nutrition translated into everyday language.'
+      },
+      {
+        chZh: 'Chapter 04｜雙系統生態', chEn: 'Chapter 04｜Dual Ecosystem',
+        titleZh: '陪伴顧客，也守護療癒師', titleEn: 'Client Care & Academy',
+        bodyZh: '我們打造了「顧客版」與「內部教育版」雙系統：\n\n對顧客，我們是日常裡的安靜提醒者，用數位工具陪伴呼吸與伸展；對從業者，我們提供系統化的教材與自我保護SOP，讓「身體翻譯官」不靠硬銷與傷身，也能走出一條有尊嚴、可長久的職涯。',
+        bodyEn: 'Our dual digital ecosystem serves both sides of the table:\n\nFor clients, we are a quiet daily companion for breath and movement. For practitioners, our Academy provides standardized training and ergonomic self-care—building a respectful, sustainable career without hard selling.'
+      },
+      {
+        chZh: 'Chapter 05｜未來願景', chEn: 'Chapter 05｜Vision',
+        titleZh: '從一間空間，成為一套標準', titleEn: 'From One Space to a Standard',
+        bodyZh: '從台灣出發，結合中英雙語架構，我們正逐步將「空間療癒、師資培訓、居家選品與企業紓壓」串聯成完整的身心健康生態系。\n\n未來，我們期許將這套兼具溫度與標準的系統，授權並分享給更多認同理念的療癒師與工作室，共同提升產業的專業與信任。',
+        bodyEn: 'Starting with bilingual roots, we are connecting bodywork spaces, therapist training, home wellness rituals, and corporate well-being into one cohesive ecosystem.\n\nOur vision is to share this warm, standardized system with like-minded practitioners and studios—raising trust across the industry.'
+      },
+      {
+        chZh: 'Chapter 06｜水波漣漪', chEn: 'Chapter 06｜Closing',
+        titleZh: '讓安靜與專業，持續擴散', titleEn: 'Ripples of Calm & Care',
+        bodyZh: '如同我們標誌上的水波漣漪——從一個溫柔的初心出發，安靜地傳給一位願意認真學習的療癒師，再透過穩定的雙手，傳遞給每一位終於能好好睡上一覺的你。\n\n謝謝你來到這裡，願我們一起在流動中找回平靜。',
+        bodyEn: 'Like ripples on still water, a gentle intention flows from our training to a dedicated practitioner, and through steady hands to someone who can finally sleep deeply.\n\nThank you for being here. May we find calm in the flow together.'
+      }
+    ];
+
     const DAILY_NOTES = [
       { zh: '像水面一樣，先讓波紋停下來，身體自然會慢慢清澈。今天不用急著去哪裡，先好好呼吸。', en: 'Like still water, let the ripples settle and the body naturally clears. No rush today—just breathe.' },
       { zh: '痠與緊，是身體在輕輕叩門。不需要對抗它，只需要安靜地聽它說說話。', en: 'Tension is the body gently knocking. No need to fight it—just listen quietly.' },
@@ -757,30 +567,30 @@
       { zh: '每一份深沉的修復，都始於一個小小的停頓。今晚，早點把心收回來吧。', en: 'Every deep restoration begins with a small pause. Bring your mind home a little earlier tonight.' },
       { zh: '讓溫熱慢慢走進末梢，像一圈一圈安靜擴散的漣漪，鬆開一整天的防備。', en: 'Let warmth travel to your fingertips, softening the day’s guard like quiet ripples.' },
       { zh: '不急著成為更好的誰，只是單純地回到此刻、回到你的身體裡。', en: 'No need to rush into becoming someone better—simply return to this moment, inside your own body.' },
-      { zh: '真正的放鬆，是在不需要解釋、也不需要趕路的空氣裡，安穩地吐一口氣。', en: 'True rest is exhaling steadily in a space where nothing needs to be explained or hurried.' },
-      { zh: '給自己一點流動的空間吧。當呼吸不再憋著，卡住的地方也會慢慢鬆開。', en: 'Give yourself room to flow. When the breath is no longer held, tight places gently unwind.' },
-      { zh: '願你今晚睡得沉靜而安穩，像被一池微溫的水輕輕托住。', en: 'May you sleep deeply and calmly tonight, gently cradled like still, warm water.' }
+      { zh: '真正的放鬆，是在不需要解釋、也不需要趕路的空氣裡，安穩地吐一口氣。', en: 'True rest is exhaling steadily in a space where nothing needs to be explained or hurried.' }
     ];
 
     const LOVE_MESSAGES = [
       { zh: '你不需要表現得完美，不需要總是堅強。光是此刻還在這裡呼吸的你，就已經很值得被溫柔對待了。', en: 'You don’t need to be perfect or strong all the time. Simply breathing here right now, you are already worthy of gentleness.' },
       { zh: '辛苦了。那些別人沒看見的忍耐、沒說出口的委屈，你的身體都知道，我們也輕輕接住了。', en: 'You’ve worked hard. The quiet endurance no one else saw—your body knows, and we hold it gently with you.' },
+      { zh: '把世界關在門外吧。在這裡，沒有人會催促你，你只需要安穩地做自己。', en: 'Leave the noise outside. Here, no one rushes you—you only need to be yourself.' },
       { zh: '今天就算什麼都沒完成也沒關係。允許自己慢下來，本來就是一種勇敢。', en: 'It’s okay if you didn’t finish everything today. Allowing yourself to slow down is a quiet kind of courage.' },
       { zh: '你一直都在努力照顧身邊的人，別忘了，你也是那個最需要被抱一抱的人。', en: 'You spend so much energy caring for others—don’t forget you deserve to be held just as warmly.' },
       { zh: '不用急著證明什麼，也不用追上誰的腳步。在你自己的節奏裡，一切都剛剛好。', en: 'No need to prove anything or match anyone’s pace. At your own rhythm, you are right on time.' },
       { zh: '如果今天覺得有點孤單，請把手輕輕放在胸口，感受一下那顆一直為你努力跳動的心。', en: 'If today feels a little lonely, rest a hand on your chest and feel the heart beating faithfully for you.' },
       { zh: '眼淚或疲憊都不是軟弱，只是靈魂在提醒你：該把自己放回第一位了。', en: 'Tears and fatigue aren’t weakness—they are gentle reminders to put yourself first again.' },
       { zh: '你已經撐過好多以前以為過不去的日子了，這次也一樣，慢慢來，都會過去的。', en: 'You’ve made it through so many days you thought you couldn’t. Take it slow—this too will pass softly.' },
-      { zh: '把世界關在門外吧。在這裡，沒有人會催促你，你只需要安穩地做自己。', en: 'Leave the noise outside. Here, no one rushes you—you only need to be yourself.' },
       { zh: '就算今天只有一點點力氣，也已經足夠度過這一天了。晚點早點睡，明天又是新的溫柔。', en: 'Even a little energy is enough for today. Rest early tonight; tomorrow brings fresh gentleness.' },
       { zh: '你是被這個世界需要的，不是因為你做了多少事，而是因為你本來就存在。', en: 'You matter not because of how much you achieve, but simply because you are here.' },
       { zh: '願你今晚的夢裡有溫熱的風、安靜的水，醒來時肩膀輕一點，心也暖一點。', en: 'May tonight’s rest hold warm air and still water, leaving your shoulders lighter and heart warmer.' }
     ];
 
-    function getTodayNote() {
+    function getTodayIndex() {
       const now = new Date();
-      const dayIndex = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
-      return DAILY_NOTES[dayIndex % DAILY_NOTES.length];
+      return Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+    }
+    function getTodayNote() {
+      return DAILY_NOTES[getTodayIndex() % DAILY_NOTES.length];
     }
 
     const SERVICES = [
@@ -904,6 +714,21 @@
       { h: 21, zhi: '亥時', span: '21:00–23:00', name: '三焦經', nameEn: 'Triple Burner', tip: '收心與降溫時段，減少滑手機，溫熱泡腳並搭配 4-7-8 呼吸，準備迎接安穩好眠。', tipEn: 'Wind down before bed. Limit screen time, soak feet in warm water, and try 4-7-8 breathing.', habit: '泡腳助眠', habitEn: 'Wind Down' }
     ];
 
+    const HOUR_HABIT_TIPS = {
+      23: { zh: '子時是一天陽氣剛萌芽的時刻。就算還沒完全睡著，也建議把燈光調暗、遠離藍光，閉眼靜躺幫膽經啟動修復。', en: 'Dim the lights and step away from screens—even resting quietly with eyes closed supports nightly repair.' },
+      1:  { zh: '丑時肝經最需要安靜的深眠環境。睡前避免吃宵夜或喝酒，能減少肝臟半夜加班的負擔，隔天比較不容易肩頸緊。', en: 'Avoid late-night snacks or alcohol so your liver can rest deeply without extra work.' },
+      3:  { zh: '寅時是全身氣血重新分配的時段，冷氣房裡記得蓋好肩頸與腹部，避免冷風直吹讓呼吸變淺。', en: 'Keep your neck and belly warmly covered away from cold drafts while sleeping.' },
+      5:  { zh: '卯時起床後別急著滑手機，先喝 200–300ml 的溫開水，溫柔喚醒腸道與一天的循環。', en: 'Sip 200–300ml of warm water before checking your phone to awaken gentle digestion.' },
+      7:  { zh: '辰時胃經當令，吃點溫熱、有蛋白質的早餐，比空腹喝冰咖啡更能讓一上午都穩定有精神。', en: 'A warm breakfast with protein keeps your morning steadier than iced coffee on an empty stomach.' },
+      9:  { zh: '巳時專注力最好，記得每小時補幾口溫水；少吃冰品與過甜零食，身體比較不會覺得沉重。', en: 'Sip warm water hourly and skip icy or overly sweet snacks to avoid sluggishness.' },
+      11: { zh: '午時不需要睡很久，只要閉上眼安靜休息 15 分鐘，就能幫神經系統重新充電。', en: 'Just 15 minutes of quiet rest with eyes closed helps recharge your nervous system.' },
+      13: { zh: '未時飯後別立刻窩回椅子，起身慢慢走 5 分鐘或轉轉肩膀，能減少下午下半身腫脹與想睡。', en: 'Take a 5-minute walk or shoulder roll after lunch to ease afternoon stiffness.' },
+      15: { zh: '申時是膀胱經代謝高峰，多喝溫水、伸展一下腰背，把久坐累積的緊繃慢慢釋放掉。', en: 'Hydrate with warm water and stretch your lower back to release sitting tension.' },
+      17: { zh: '酉時由動轉靜，晚餐吃七八分飽、清淡溫熱就好，幫晚上預留安穩好睡的空間。', en: 'Keep dinner light and warm so your body can transition smoothly into restful sleep.' },
+      19: { zh: '戌時適合把工作煩惱留在門外，陪喜歡的人散散步或拉拉筋，讓心慢慢靜下來。', en: 'Leave work thoughts behind—take a calm walk or light stretch to settle the mind.' },
+      21: { zh: '亥時是收心準備入睡的黃金窗，溫熱泡腳 10 分鐘再搭配 4-7-8 呼吸，會更好入眠。', en: 'Soak your feet in warm water for 10 minutes and practice 4-7-8 breathing before bed.' }
+    };
+
     const RED_FLAGS = [
       { t: '神經放射症狀', d: '手腳明顯麻木、刺痛、電擊感或無力，疼痛從頸腰延伸至四肢。', a: '避開強壓與拉伸，建議先由醫師評估是否有神經壓迫。' },
       { t: '發炎與感染徵象', d: '局部明顯紅、腫、熱、痛，或伴有發燒、畏寒。', a: '暫停操作。急性發炎期按壓會加劇組織水腫與疼痛。' },
@@ -967,15 +792,14 @@
     function setTab(i) {
       saveBookingDraft();
       state.tab = i;
-      if (state.mode === 'client' && i === 3) {
-        state.selectedHour = getCurrentMeridianHour();
-      }
+      if (state.mode === 'client' && i === 3) state.selectedHour = getCurrentMeridianHour();
       render();
       document.getElementById('mainView').scrollTop = 0;
     }
 
     function selectMeridianHour(h) {
       state.selectedHour = h;
+      state.showHourHabit = false;
       render(true);
     }
 
@@ -1052,7 +876,7 @@
         const deg = (elapsed / state.stretchGoal) * 360;
         const hand = document.getElementById('stretchHand');
         const txt = document.getElementById('stretchClockText');
-        if (hand) hand.style.transform = `rotate(${deg}deg)`;
+        if (hand) hand.setAttribute('transform', `rotate(${deg} 60 60)`);
         if (txt) txt.textContent = `${state.stretchSec}s`;
         if (state.stretchSec <= 0) {
           clearInterval(state.stretchTimer);
@@ -1151,7 +975,7 @@
         ? [
             { ico: '🌿', zh: '首頁', en: 'Home' },
             { ico: '🍵', zh: '飲食營養', en: 'Nutrition' },
-            { ico: '🌬️', zh: '呼吸拉伸', en: 'Practice' },
+            { ico: '🌬️', zh: '呼吸運動', en: 'Move' },
             { ico: '🕰️', zh: '經絡時辰', en: 'Meridian' },
             { ico: '📅', zh: '預約', en: 'Book' }
           ]
@@ -1219,7 +1043,7 @@
       if (state.tab === 0) {
         const note = getTodayNote();
         return `
-          <div class="card hero-card" onclick="state.showBrandStory=true;render();" style="cursor:pointer;transition:transform 0.15s;" onmousedown="this.style.transform='scale(0.985)'" onmouseup="this.style.transform='scale(1)'" onmouseleave="this.style.transform='scale(1)'">
+          <div class="card hero-card" onclick="state.storyPage=0;state.showBrandStory=true;render();" style="cursor:pointer;transition:transform 0.15s;" onmousedown="this.style.transform='scale(0.985)'" onmouseup="this.style.transform='scale(1)'" onmouseleave="this.style.transform='scale(1)'">
             <svg class="hero-logo" viewBox="0 0 100 100" fill="none">
               <path d="M50 16C40 28 36 39 41 50C46 61 59 60 62 47C64 34 55 23 50 16Z" stroke="#2C2A29" stroke-width="4.5" stroke-linecap="round"/>
               <circle cx="51" cy="27" r="3" fill="#2C2A29"/>
@@ -1235,36 +1059,47 @@
             </div>
           </div>
 
-          ${state.showBrandStory ? `
-            <div class="book-modal-overlay" onclick="state.showBrandStory=false;render();">
-              <div class="book-page" onclick="event.stopPropagation()">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-                  <div style="font-size:18px;font-weight:700;color:#2C2A29;letter-spacing:1px;">
-                    ${zh ? '關於媃·靜' : 'About FLOW OF NI'}
+          ${state.showBrandStory ? (() => {
+            const p = STORY_PAGES[state.storyPage] || STORY_PAGES[0];
+            const isFirst = state.storyPage === 0;
+            const isLast = state.storyPage === STORY_PAGES.length - 1;
+            return `
+              <div class="book-modal-overlay" onclick="state.showBrandStory=false;render();">
+                <div class="book-page" onclick="event.stopPropagation()">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+                    <div style="font-size:11px;font-weight:700;letter-spacing:1.2px;color:#4E5E58;">
+                      ${zh ? p.chZh : p.chEn}
+                    </div>
+                    <button type="button" onclick="state.showBrandStory=false;render();" style="background:none;border:none;font-size:18px;color:#5E5A56;cursor:pointer;padding:2px 6px;">✕</button>
                   </div>
-                  <button type="button" onclick="state.showBrandStory=false;render();" style="background:none;border:none;font-size:18px;color:#5E5A56;cursor:pointer;padding:2px 6px;">✕</button>
-                </div>
-                <div style="font-size:14px;line-height:1.85;color:#2C2A29;display:flex;flex-direction:column;gap:12px;">
-                  ${zh ? `
-                    <p style="margin:0;"><strong>「媃·靜」代表柔和、沉靜與流動。</strong></p>
-                    <p style="margin:0;">我們相信，身體的痠、緊與疲憊從來不是敵人，而是提醒你慢下來的溫柔訊號。在這個太快、太吵的時代裡，我們想替你留下一小塊不用趕路、不用解釋的安靜留白。</p>
-                    <p style="margin:0;">這裡結合了物理治療視角的身體評估邏輯，與東方經絡、溫熱循環的日常智慧。不靠蠻力，也不製造焦慮，只透過穩定而有溫度的雙手，陪你把緊繃交給呼吸，把身體交還給自己。</p>
-                    <p style="margin:0;padding-top:10px;border-top:1px dashed #DFD7CC;font-size:12.5px;color:#5E4B39;">如同我們標誌上的水波漣漪——願每一次的停頓，都能讓你睡得更沉靜、走得更輕盈。</p>
-                  ` : `
-                    <p style="margin:0;"><strong>FLOW OF NI — Flow of Naturalistic Intelligence.</strong><br/>It embodies gentleness, stillness, and a quiet awareness of your body’s natural rhythm.</p>
-                    <p style="margin:0;">We believe tension and fatigue are never enemies—they are gentle signals inviting you to slow down. In a world that moves too fast, we hold a quiet space where nothing needs to be rushed or explained.</p>
-                    <p style="margin:0;">Combining physical-therapy-informed assessment with traditional meridian wisdom, our care relies on steady, warm hands rather than force—guiding your breath back home.</p>
-                    <p style="margin:0;padding-top:10px;border-top:1px dashed #DFD7CC;font-size:12.5px;color:#5E4B39;">Like ripples settling on still water, may every pause leave you rested, grounded, and lighter.</p>
-                  `}
-                </div>
-                <button type="button" class="btn" onclick="state.showBrandStory=false;render();" style="margin-top:20px;background:#4E5E58;color:#FFFFFF;border-radius:12px;padding:11px;">
-                  ${zh ? '輕輕闔上' : 'Close Book'}
-                </button>
-              </div>
-            </div>
-          ` : ''}
 
-          <div class="card card-soft" onclick="state.loveIdx = Math.floor(Math.random() * LOVE_MESSAGES.length); state.showDailyLove=true; render();" style="cursor:pointer;transition:transform 0.15s;" onmousedown="this.style.transform='scale(0.985)'" onmouseup="this.style.transform='scale(1)'" onmouseleave="this.style.transform='scale(1)'">
+                  <div key="${state.storyPage}" class="book-page-turn" style="min-height:230px;display:flex;flex-direction:column;justify-content:center;">
+                    <div style="font-size:19px;font-weight:700;color:#2C2A29;margin-bottom:14px;letter-spacing:0.4px;">
+                      ${zh ? p.titleZh : p.titleEn}
+                    </div>
+                    <div style="font-size:14px;line-height:1.85;color:#2C2A29;white-space:pre-line;">
+                      ${zh ? p.bodyZh : p.bodyEn}
+                    </div>
+                  </div>
+
+                  <div class="book-nav">
+                    <button type="button" class="book-nav-btn" ${isFirst ? 'disabled' : ''} onclick="state.storyPage=Math.max(0,state.storyPage-1);render();">
+                      ${zh ? '← 上一頁' : '← Prev'}
+                    </button>
+                    <span style="font-size:11.5px;color:#5E5A56;font-weight:600;">
+                      ${state.storyPage + 1} / ${STORY_PAGES.length}
+                    </span>
+                    ${isLast
+                      ? `<button type="button" class="book-nav-btn primary" onclick="state.showBrandStory=false;render();">${zh ? '輕輕闔上' : 'Close Book'}</button>`
+                      : `<button type="button" class="book-nav-btn primary" onclick="state.storyPage=Math.min(STORY_PAGES.length-1,state.storyPage+1);render();">${zh ? '下一頁 →' : 'Next →'}</button>`
+                    }
+                  </div>
+                </div>
+              </div>
+            `;
+          })() : ''}
+
+          <div class="card card-soft" onclick="state.loveIdx = getTodayIndex() % DAILY_NOTES.length; state.showDailyLove=true; render();" style="cursor:pointer;transition:transform 0.15s;" onmousedown="this.style.transform='scale(0.985)'" onmouseup="this.style.transform='scale(1)'" onmouseleave="this.style.transform='scale(1)'">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
               <div style="font-size:12px;font-weight:700;color:#3A5A4B;">${zh ? '今日陪伴小語' : 'Daily Note'}</div>
               <div style="font-size:11px;color:#4E5E58;font-weight:600;">${zh ? '點我打開 →' : 'Open →'}</div>
@@ -1273,19 +1108,24 @@
           </div>
 
           ${state.showDailyLove ? (() => {
-            const love = LOVE_MESSAGES[state.loveIdx % LOVE_MESSAGES.length];
+            const idx = state.loveIdx % DAILY_NOTES.length;
+            const curNote = DAILY_NOTES[idx];
+            const love = LOVE_MESSAGES[idx % LOVE_MESSAGES.length];
             return `
               <div class="love-modal-overlay" onclick="state.showDailyLove=false;render();">
                 <div class="love-card" onclick="event.stopPropagation()">
-                  <div style="font-size:11px;letter-spacing:2px;color:#4E5E58;font-weight:700;margin-bottom:12px;">
-                    ${zh ? '給此刻的你' : 'FOR YOU RIGHT NOW'}
+                  <div style="font-size:11px;letter-spacing:2px;color:#4E5E58;font-weight:700;margin-bottom:10px;">
+                    ${zh ? '今日陪伴小語' : 'DAILY NOTE'}
                   </div>
-                  <div style="font-size:16px;font-weight:500;line-height:1.85;color:#2C2A29;margin:8px 0 24px;">
+                  <div style="font-size:13.5px;color:#5E5A56;line-height:1.7;padding-bottom:14px;margin-bottom:14px;border-bottom:1px dashed #DFD7CC;">
+                    ${zh ? curNote.zh : curNote.en}
+                  </div>
+                  <div style="font-size:16px;font-weight:500;line-height:1.85;color:#2C2A29;margin:0 0 24px;">
                     「${zh ? love.zh : love.en}」
                   </div>
                   <div style="display:flex;gap:8px;">
-                    <button type="button" class="btn" onclick="state.loveIdx=(state.loveIdx+1)%LOVE_MESSAGES.length;render();" style="background:#FFFFFF;border:1px solid #DFD7CC;color:#3E3A37;border-radius:12px;padding:10px;font-size:13px;">
-                      ${zh ? '再抽一句' : 'Another'}
+                    <button type="button" class="btn" onclick="state.loveIdx=(state.loveIdx+1)%DAILY_NOTES.length;render();" style="background:#FFFFFF;border:1px solid #DFD7CC;color:#3E3A37;border-radius:12px;padding:10px;font-size:13px;">
+                      ${zh ? '翻下一則' : 'Next'}
                     </button>
                     <button type="button" class="btn" onclick="state.showDailyLove=false;render();" style="background:#4E5E58;color:#FFFFFF;border-radius:12px;padding:10px;font-size:13px;">
                       ${zh ? '收進心裡' : 'Keep it'}
@@ -1435,12 +1275,15 @@
         const deg = (elapsed / state.stretchGoal) * 360;
 
         return `
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#E8E3DA;padding:4px;border-radius:12px;margin-bottom:14px;">
-            <button onclick="state.practiceTab='breath';render();" style="border:none;border-radius:9px;padding:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;background:${state.practiceTab === 'breath' ? '#FFFFFF' : 'transparent'};color:${state.practiceTab === 'breath' ? 'var(--ink)' : 'var(--muted)'};box-shadow:${state.practiceTab === 'breath' ? '0 1px 4px rgba(0,0,0,0.06)' : 'none'};">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#E8E3DA;padding:4px;border-radius:12px;margin-bottom:14px;">
+            <button onclick="state.practiceTab='breath';render();" style="border:none;border-radius:9px;padding:8px 4px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;background:${state.practiceTab === 'breath' ? '#FFFFFF' : 'transparent'};color:${state.practiceTab === 'breath' ? 'var(--ink)' : 'var(--muted)'};box-shadow:${state.practiceTab === 'breath' ? '0 1px 4px rgba(0,0,0,0.06)' : 'none'};">
               ${zh ? '呼吸放鬆' : 'Breathing'}
             </button>
-            <button onclick="state.practiceTab='stretch';render();" style="border:none;border-radius:9px;padding:8px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;background:${state.practiceTab === 'stretch' ? '#FFFFFF' : 'transparent'};color:${state.practiceTab === 'stretch' ? 'var(--ink)' : 'var(--muted)'};box-shadow:${state.practiceTab === 'stretch' ? '0 1px 4px rgba(0,0,0,0.06)' : 'none'};">
+            <button onclick="state.practiceTab='stretch';render();" style="border:none;border-radius:9px;padding:8px 4px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;background:${state.practiceTab === 'stretch' ? '#FFFFFF' : 'transparent'};color:${state.practiceTab === 'stretch' ? 'var(--ink)' : 'var(--muted)'};box-shadow:${state.practiceTab === 'stretch' ? '0 1px 4px rgba(0,0,0,0.06)' : 'none'};">
               ${zh ? '全身舒展' : 'Stretching'}
+            </button>
+            <button onclick="state.practiceTab='move';render();" style="border:none;border-radius:9px;padding:8px 4px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;background:${state.practiceTab === 'move' ? '#FFFFFF' : 'transparent'};color:${state.practiceTab === 'move' ? 'var(--ink)' : 'var(--muted)'};box-shadow:${state.practiceTab === 'move' ? '0 1px 4px rgba(0,0,0,0.06)' : 'none'};">
+              ${zh ? '每週運動' : 'Weekly Move'}
             </button>
           </div>
 
@@ -1471,7 +1314,7 @@
                 ${zh ? oil.tipZh : oil.tipEn}
               </div>
             </div>
-          ` : `
+          ` : state.practiceTab === 'stretch' ? `
             <div class="card" style="padding:16px;">
               <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
                 <h2 class="section-title" style="margin:0;">${zh ? '舒展秒針計時' : 'Stretch Clock'}</h2>
@@ -1491,7 +1334,7 @@
                     const angle = i * 30;
                     return `<line x1="60" y1="13" x2="60" y2="${i % 3 === 0 ? 20 : 17}" stroke="#8C857D" stroke-width="${i % 3 === 0 ? 2.5 : 1.5}" transform="rotate(${angle} 60 60)" stroke-linecap="round"/>`;
                   }).join('')}
-                  <g id="stretchHand" class="clock-hand" style="transform:rotate(${deg}deg);">
+                  <g id="stretchHand" transform="rotate(${deg} 60 60)">
                     <line x1="60" y1="66" x2="60" y2="20" stroke="#4E5E58" stroke-width="2.5" stroke-linecap="round" />
                   </g>
                   <circle cx="60" cy="60" r="4" fill="#2C2A29" />
@@ -1531,6 +1374,41 @@
                 ${zh ? '※ 不痛原則：拉到微緊繃即可，搭配慢吐氣慢慢停留，不要憋氣。' : '※ Pain-free rule: stop at mild tension, breathe out slowly, and never hold your breath.'}
               </div>
             </div>
+          ` : `
+            <h2 class="section-title" style="margin-bottom:6px;">
+              ${zh ? '每週溫柔運動標準' : 'Weekly Movement Guide'}
+              <span class="tag">${zh ? '自我照顧' : 'Self-Care'}</span>
+            </h2>
+            <div style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-bottom:12px;">
+              ${zh ? '不用追求高強度或流汗到累垮，照自己的步調把活動放進日常就很好。' : 'No need to push to exhaustion—simply weave gentle movement into your week.'}
+            </div>
+
+            <div class="card card-soft" style="padding:16px;">
+              <div style="font-size:15px;font-weight:700;color:#2C2A29;margin-bottom:6px;">
+                ${zh ? '① 有氧活動｜每週累積 150 分鐘' : '① Cardio｜~150 min / week'}
+              </div>
+              <div style="font-size:13px;line-height:1.65;color:#2C2A29;">
+                ${zh ? '微喘但還能輕鬆講話的中等強度，例如快走、超慢跑、游泳或騎腳踏車。拆成每次 20–30 分鐘、每週 5 天就很剛好。' : 'Moderate pace where you can still talk—brisk walking, swimming, or cycling. About 30 min × 5 days works well.'}
+              </div>
+            </div>
+
+            <div class="card" style="padding:16px;">
+              <div style="font-size:15px;font-weight:700;color:#2C2A29;margin-bottom:6px;">
+                ${zh ? '② 肌力與核心｜每週 2 次' : '② Strength & Core｜2× / week'}
+              </div>
+              <div style="font-size:13px;line-height:1.65;color:#2C2A29;">
+                ${zh ? '幫關節建立穩定的保護力，減少日常代償痠痛。像是靠牆深蹲、臀橋、彈力帶或輕重量訓練都可以。' : 'Builds joint support and eases everyday compensation—try squats, glute bridges, or light resistance bands.'}
+              </div>
+            </div>
+
+            <div class="card" style="padding:16px;">
+              <div style="font-size:15px;font-weight:700;color:#2C2A29;margin-bottom:6px;">
+                ${zh ? '③ 伸展與呼吸｜每天 5–10 分鐘' : '③ Stretch & Breath｜5–10 min daily'}
+              </div>
+              <div style="font-size:13px;line-height:1.65;color:#2C2A29;">
+                ${zh ? '搭配「全身舒展」頁的秒針計時與 4-7-8 呼吸，幫一整天緊繃的筋膜與神經溫柔降速。' : 'Pair our Stretch Clock with 4-7-8 breathing to gently unwind tight fascia and nerves.'}
+              </div>
+            </div>
           `}
         `;
       }
@@ -1566,13 +1444,20 @@
             </div>
             <div class="card card-soft" style="padding:20px 18px;">
               <div style="margin-bottom:10px;">
-                <div style="font-size:17px;font-weight:700;color:#2C2A29;margin-bottom:6px;">
+                <div style="font-size:17px;font-weight:700;color:#2C2A29;margin-bottom:8px;">
                   ${zh ? `${cur.zhi}｜${cur.name}` : cur.nameEn}
                 </div>
-                <span style="display:inline-block;background:#FFFFFF;border:1px solid #DFD7CC;color:#5E4B39;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;">
-                  ${zh ? cur.habit : cur.habitEn}
-                </span>
+                <button type="button" onclick="state.showHourHabit=!state.showHourHabit;render();" style="display:inline-flex;align-items:center;gap:4px;background:${state.showHourHabit ? '#4E5E58' : '#FFFFFF'};border:1px solid ${state.showHourHabit ? '#4E5E58' : '#DFD7CC'};color:${state.showHourHabit ? '#FFFFFF' : '#5E4B39'};font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;cursor:pointer;font-family:inherit;transition:all 0.15s;">
+                  <span>${zh ? cur.habit : cur.habitEn}</span>
+                  <span style="font-size:10px;opacity:0.8;">${state.showHourHabit ? '▴' : '▾'}</span>
+                </button>
               </div>
+              ${state.showHourHabit ? `
+                <div style="background:#FFFFFF;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:12.5px;line-height:1.65;color:#2C2A29;">
+                  <strong style="color:#3A5A4B;">${zh ? '時辰小提醒：' : 'Hourly Note: '}</strong>
+                  ${zh ? (HOUR_HABIT_TIPS[cur.h]?.zh || cur.tip) : (HOUR_HABIT_TIPS[cur.h]?.en || cur.tipEn)}
+                </div>
+              ` : ''}
               <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">${cur.span}</div>
               <div style="font-size:14px;line-height:1.75;color:#2C2A29;">${zh ? cur.tip : cur.tipEn}</div>
             </div>
