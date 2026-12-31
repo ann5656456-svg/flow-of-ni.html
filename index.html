@@ -755,15 +755,38 @@
       render();
     }
 
-    function submitBooking(e) {
+    async function submitBooking(e) {
       e.preventDefault();
+      const btn = e.target.querySelector('button[type="submit"]');
       const name = document.getElementById('bkName').value.trim();
       const svc = document.getElementById('bkSvc').value;
       const date = document.getElementById('bkDate').value;
       if (!name || !date) return;
-      state.bookings.unshift({ name, svc, date });
-      showToast(state.lang === 'zh' ? '預約已送出，期待與您相見' : 'Booking confirmed!');
-      render();
+
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = state.lang === 'zh' ? '送出中…' : 'Sending...';
+
+      try {
+        const res = await fetch('https://formspree.io/f/xgayqyqa', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ 姓名: name, 預約療程: svc, 希望日期: date })
+        });
+        if (res.ok) {
+          state.bookings.unshift({ name, svc, date });
+          showToast(state.lang === 'zh' ? '預約已送出，我們會儘快與您聯繫' : 'Booking sent!');
+          render();
+        } else {
+          showToast(state.lang === 'zh' ? '送出失敗，請稍後再試' : 'Failed, please retry.');
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
+      } catch (err) {
+        showToast(state.lang === 'zh' ? '網路異常，請稍後再試' : 'Network error.');
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
     }
 
     function getForceInfo(lvl) {
